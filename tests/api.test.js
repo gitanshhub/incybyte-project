@@ -339,3 +339,26 @@ test("registration cannot grant administrator privileges", async () => {
     5,
   );
 });
+
+test("stale administrator edits cannot restore tickets already booked", async () => {
+  const e = (await create()).body;
+  await request(app)
+    .post(`/api/events/${e.id}/book`)
+    .set(auth(user))
+    .send({ tickets: 2 })
+    .expect(201);
+  const response = await request(app)
+    .put(`/api/events/${e.id}`)
+    .set(auth(admin))
+    .send({ ...event, name: "Edited title", expectedSeats: e.seats });
+  assert.equal(response.status, 409);
+  assert.equal(
+    db.prepare("SELECT seats FROM events WHERE id=?").get(e.id).seats,
+    3,
+  );
+  await request(app)
+    .put(`/api/events/${e.id}`)
+    .set(auth(admin))
+    .send({ ...event, name: "Edited title", seats: 3, expectedSeats: 3 })
+    .expect(200);
+});

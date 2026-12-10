@@ -1,0 +1,57 @@
+
+> gather-event-booking@1.0.0 test
+> node --test tests/*.test.js
+
+✔ registration, login and protected routes (240.512ms)
+✔ admin permissions and unique codes on create and update (119.167318ms)
+✔ search filters upcoming events by text, category, date and price (101.47112ms)
+✔ booking records snapshot price and atomically decrements seats (102.81548ms)
+✔ reject invalid ticket count 0 without changing inventory (90.989515ms)
+✔ reject invalid ticket count -1 without changing inventory (99.53059ms)
+✔ reject invalid ticket count 1.5 without changing inventory (89.411998ms)
+✔ reject invalid ticket count 6 without changing inventory (93.800028ms)
+✔ reject invalid ticket count 2 without changing inventory (97.43878ms)
+✔ reject invalid ticket count null without changing inventory (110.284779ms)
+✔ cannot book past events or oversell concurrent requests (101.393938ms)
+✔ only owner cancels once before start and seats are restored (100.134905ms)
+✔ cancellation after start is refused (96.99202ms)
+✔ admin adds seats and deletion preserves booking records (101.468188ms)
+✔ malformed filter arrays receive a clear validation error (89.676016ms)
+✔ invalid event inputs and seat additions preserve the event (111.626237ms)
+✔ bookings are private and survive reopening the database (95.864509ms)
+✔ price filters respect exact bounds between cents (100.58837ms)
+✔ registration cannot grant administrator privileges (135.503622ms)
+✖ stale administrator edits cannot restore tickets already booked (93.097669ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 19
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2536.480229
+
+✖ failing tests:
+
+test at tests/api.test.js:343:1
+✖ stale administrator edits cannot restore tickets already booked (93.097669ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 409
+  
+      at TestContext.<anonymous> (file:///workspace/incybyte-project/tests/api.test.js:348:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 409,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
