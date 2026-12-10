@@ -2,6 +2,8 @@
 
 A full-stack event discovery and ticket booking application built for the TDD Event Ticket Booking kata. React 19, HTML5, CSS3 and Tailwind 4 provide the responsive interface. Express 5 handles the REST API; **a real, file-backed SQLite database** stores users, events and bookings.
 
+The original assignment and delivered scope are described in [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
+
 ## Run locally
 
 Prerequisite: **Node.js 24 or newer** and npm. No database service is needed.
@@ -164,4 +166,4 @@ git bundle create your-full-name.bundle --all
 git bundle verify your-full-name.bundle
 ```
 
-Upload the verified bundle using the assessment’s upload link, or push the repository to a public GitHub repository you own. A prepared bundle delivered with this build is a working snapshot; regenerate it after adding the required conversation evidence. No public deployment or GitHub publication is performed by this project.
+Upload the verified bundle using the assessment’s upload link, or push the repository to a public GitHub repository you own. A prepared bundle delivered with this build is a working snapshot; regenerate it after adding the required conversation evidence. The source is published at https://github.com/gitanshhub/browerstack-project at the user’s request. No public application deployment has been performed.
