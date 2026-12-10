@@ -1,0 +1,62 @@
+
+> gather-event-booking@1.0.0 test
+> node --test tests/*.test.js
+
+✔ registration, login and protected routes (374.367763ms)
+✔ admin permissions and unique codes on create and update (199.210459ms)
+✔ search filters upcoming events by text, category, date and price (169.203126ms)
+✔ booking records snapshot price and atomically decrements seats (146.076176ms)
+✔ reject invalid ticket count 0 without changing inventory (147.810612ms)
+✔ reject invalid ticket count -1 without changing inventory (146.106255ms)
+✔ reject invalid ticket count 1.5 without changing inventory (136.868495ms)
+✔ reject invalid ticket count 6 without changing inventory (149.756861ms)
+✔ reject invalid ticket count 2 without changing inventory (147.525603ms)
+✔ reject invalid ticket count null without changing inventory (163.343105ms)
+✔ cannot book past events or oversell concurrent requests (157.143932ms)
+✔ only owner cancels once before start and seats are restored (154.228903ms)
+✔ cancellation after start is refused (145.370426ms)
+✔ admin adds seats and deletion preserves booking records (169.279549ms)
+TypeError: Provided value cannot be bound to SQLite parameter 2.
+    at list (file:///workspace/event-ticket/server/app.js:33:1056)
+    at Layer.handleRequest (/workspace/event-ticket/node_modules/router/lib/layer.js:169:33)
+    at next (/workspace/event-ticket/node_modules/router/lib/route.js:163:13)
+    at Route.dispatch (/workspace/event-ticket/node_modules/router/lib/route.js:123:3)
+    at handle (/workspace/event-ticket/node_modules/router/index.js:449:11)
+    at Layer.handleRequest (/workspace/event-ticket/node_modules/router/lib/layer.js:169:33)
+    at /workspace/event-ticket/node_modules/router/index.js:309:15
+    at processParams (/workspace/event-ticket/node_modules/router/index.js:619:12)
+    at next (/workspace/event-ticket/node_modules/router/index.js:305:5)
+    at file:///workspace/event-ticket/server/app.js:28:272 {
+  code: 'ERR_INVALID_ARG_TYPE'
+}
+✖ malformed filter arrays receive a clear validation error (133.169617ms)
+✔ invalid event inputs and seat additions preserve the event (186.630691ms)
+✔ bookings are private and survive reopening the database (146.140261ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 16
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3175.788043
+
+✖ failing tests:
+
+test at tests/api.test.js:23:1
+✖ malformed filter arrays receive a clear validation error (133.169617ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  500 !== 400
+  
+      at TestContext.<anonymous> (file:///workspace/event-ticket/tests/api.test.js:23:273)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
