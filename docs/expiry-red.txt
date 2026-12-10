@@ -1,0 +1,33 @@
+
+> gather-event-booking@1.0.0 test:browser
+> node tests/browser.mjs
+
+PASS Demo login and protected event discovery
+PASS Category and text filtering
+PASS Two-ticket booking and owner cancellation
+PASS Registration creates a working authenticated account
+PASS Admin create, add seats, edit and delete
+PASS Mobile 390px discovery and booking dialog have no horizontal overflow
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+false !== true
+
+    at file:///workspace/incybyte-project/tests/browser.mjs:147:10 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

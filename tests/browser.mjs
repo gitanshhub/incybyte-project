@@ -140,6 +140,20 @@ try {
   check(
     "Mobile 390px discovery and booking dialog have no horizontal overflow",
   );
+  await page.getByRole("button", { name: "Get tickets" }).first().click();
+  await page.clock.install();
+  await page.clock.setSystemTime(new Date("2100-01-01T00:00:00Z"));
+  await page.clock.runFor(1100);
+  assert.equal(
+    await page.getByRole("button", { name: "Confirm booking" }).isDisabled(),
+    true,
+  );
+  await page.getByRole("button", { name: "Close dialog" }).click();
+  for (const button of await page
+    .getByRole("button", { name: "Get tickets" })
+    .all())
+    assert.equal(await button.isDisabled(), true);
+  check("Booking controls expire while the page stays open");
   assert.deepEqual(errors, []);
   check("No browser runtime errors");
   writeFileSync("docs/browser-report.txt", results.join("\n") + "\n");
