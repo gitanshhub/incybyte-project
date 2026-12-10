@@ -1,0 +1,71 @@
+
+> gather-event-booking@1.0.0 test
+> node --test tests/*.test.js
+
+✔ registration, login and protected routes (306.980867ms)
+✔ admin permissions and unique codes on create and update (123.802253ms)
+✔ search filters upcoming events by text, category, date and price (134.809625ms)
+✔ booking records snapshot price and atomically decrements seats (106.254578ms)
+✔ reject invalid ticket count 0 without changing inventory (97.227044ms)
+✔ reject invalid ticket count -1 without changing inventory (107.173978ms)
+✔ reject invalid ticket count 1.5 without changing inventory (101.783572ms)
+✔ reject invalid ticket count 6 without changing inventory (105.900251ms)
+✔ reject invalid ticket count 2 without changing inventory (101.061531ms)
+✔ reject invalid ticket count null without changing inventory (98.443109ms)
+✔ cannot book past events or oversell concurrent requests (104.586879ms)
+✔ only owner cancels once before start and seats are restored (117.819376ms)
+✔ cancellation after start is refused (105.397154ms)
+✔ admin adds seats and deletion preserves booking records (111.375994ms)
+✔ malformed filter arrays receive a clear validation error (96.366025ms)
+✔ invalid event inputs and seat additions preserve the event (116.097539ms)
+✔ bookings are private and survive reopening the database (101.464337ms)
+✖ price filters respect exact bounds between cents (98.400002ms)
+✔ registration cannot grant administrator privileges (134.880077ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 18
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2607.198027
+
+✖ failing tests:
+
+test at tests/api.test.js:311:1
+✖ price filters respect exact bounds between cents (98.400002ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   {
+  +     category: 'Music',
+  +     code: 'LIVE-01',
+  +     date: '2099-01-20T18:00:00.000Z',
+  +     description: '',
+  +     id: 1,
+  +     image: '',
+  +     name: 'Live music',
+  +     price: 25,
+  +     seats: 5,
+  +     venue: 'The Hall'
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///workspace/incybyte-project/tests/api.test.js:318:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { id: 1, code: 'LIVE-01', name: 'Live music', venue: 'The Hall', category: 'Music', date: '2099-01-20T18:00:00.000Z', seats: 5, description: '', image: '', price: 25 } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

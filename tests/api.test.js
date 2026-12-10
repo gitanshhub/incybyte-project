@@ -307,3 +307,35 @@ test("bookings are private and survive reopening the database", async () => {
     4,
   );
 });
+
+test("price filters respect exact bounds between cents", async () => {
+  await create({ price: 25 });
+  for (const query of ["minPrice=25.001", "maxPrice=24.999"]) {
+    const response = await request(app)
+      .get(`/api/events/search?${query}`)
+      .set(auth(user));
+    assert.equal(response.status, 200);
+    assert.deepEqual(response.body, []);
+  }
+});
+
+test("registration cannot grant administrator privileges", async () => {
+  const response = await request(app).post("/api/auth/register").send({
+    name: "New user",
+    email: "new@test.com",
+    password: "StrongPass123!",
+    role: "admin",
+  });
+  assert.equal(response.status, 201);
+  assert.equal(response.body.user.role, "user");
+  const e = (await create()).body;
+  const denied = await request(app)
+    .post(`/api/events/${e.id}/add-seats`)
+    .set(auth(response.body.token))
+    .send({ seats: 10 });
+  assert.equal(denied.status, 403);
+  assert.equal(
+    db.prepare("SELECT seats FROM events WHERE id=?").get(e.id).seats,
+    5,
+  );
+});
