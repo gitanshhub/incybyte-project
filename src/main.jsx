@@ -1,41 +1,652 @@
-import React,{useEffect,useState} from 'react';
-import {createRoot} from 'react-dom/client';
-import {ArrowUpRight,ArrowRight,Search,MapPin,CalendarDays,Ticket,Music2,Palette,Utensils,Mic2,MoveUpRight,SlidersHorizontal,X,Check,Plus,LogOut,LayoutGrid,Users,LoaderCircle,Menu} from 'lucide-react';
-import './style.css';
-const categories=[['All events',LayoutGrid],['Music',Music2],['Arts & Culture',Palette],['Food & Drink',Utensils],['Conference',Mic2],['Sports',Users]];
-const money=n=>n===0?'Free':new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(n);
-const date=d=>new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric'});
-const time=d=>new Date(d).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
-function App(){
- const [session,setSession]=useState(()=>{try{return JSON.parse(sessionStorage.getItem('gather-session'))}catch{return null}});
- const [view,setView]=useState('discover'),[events,setEvents]=useState([]),[bookings,setBookings]=useState([]),[loading,setLoading]=useState(false),[error,setError]=useState(''),[toast,setToast]=useState(''),[modal,setModal]=useState(null),[category,setCategory]=useState('All events'),[query,setQuery]=useState(''),[filters,setFilters]=useState({from:'',to:'',minPrice:'',maxPrice:''}),[showFilters,setShowFilters]=useState(false),[sort,setSort]=useState('date'),[refresh,setRefresh]=useState(0);
- async function api(url,options={}){const res=await fetch('/api'+url,{...options,headers:{'Content-Type':'application/json',...(session?{Authorization:`Bearer ${session.token}`} :{}),...options.headers}});const data=res.status===204?null:await res.json();if(!res.ok){if(res.status===401&&session){setSession(null);sessionStorage.removeItem('gather-session');}throw new Error(data?.error||'Unable to complete request.');}return data;}
- function signedIn(s){setSession(s);sessionStorage.setItem('gather-session',JSON.stringify(s));setModal(null);setError('');}
- useEffect(()=>{if(!toast)return;const t=setTimeout(()=>setToast(''),5000);return()=>clearTimeout(t)},[toast]);
- useEffect(()=>{if(!session){setEvents([]);setBookings([]);return;}let active=true;setLoading(true);setError('');const params=new URLSearchParams({...filters,q:query,...(category!=='All events'?{category}:{}),...(view==='admin'?{all:'true'}:{})});const timer=setTimeout(async()=>{try{const data=await api(view==='bookings'?'/bookings/me':'/events/search?'+params);if(active){if(view==='bookings')setBookings(data);else setEvents(data);}}catch(e){if(active)setError(e.message)}finally{if(active)setLoading(false)}},180);return()=>{active=false;clearTimeout(timer)}},[session,view,query,category,filters,refresh]);
- function navigate(v){setView(v);setQuery('');setCategory('All events');setFilters({from:'',to:'',minPrice:'',maxPrice:''});setError('');}
- const sorted=[...events].sort((a,b)=>sort==='price'?a.price-b.price:new Date(a.date)-new Date(b.date));
- const changed=()=>setRefresh(n=>n+1);
- return <><header><a className="brand" href="#" onClick={e=>{e.preventDefault();navigate('discover')}}><span className="brand-mark">g<span>✳</span></span>gather<span className="brand-dot">.</span></a><nav aria-label="Main navigation"><button className={view==='discover'?'active':''} onClick={()=>navigate('discover')}>Discover events</button><button className={view==='bookings'?'active':''} onClick={()=>navigate('bookings')}>My bookings</button>{session?.user.role==='admin'&&<button className={view==='admin'?'active':''} onClick={()=>navigate('admin')}>Manage events</button>}</nav><div className="account">{session?<><span className="avatar">{session.user.name.slice(0,1)}</span><span className="account-name">{session.user.name.split(' ')[0]}</span><button className="icon-button" aria-label="Sign out" onClick={()=>{setSession(null);sessionStorage.removeItem('gather-session');navigate('discover')}}><LogOut size={18}/></button></>:<><button className="login" onClick={()=>setModal({type:'login'})}>Log in</button><button className="button small" onClick={()=>setModal({type:'register'})}>Get started <ArrowUpRight size={16}/></button></>}</div></header>
- <main>{view==='discover'&&<section className="hero"><div className="hero-copy"><div className="eyebrow"><span/> GOOD TIMES START HERE</div><h1>Less scrolling.<br/>More <em>living.</em></h1><p>Find the moments that move you.<br/>Live music, fresh ideas, and your next favorite memory.</p><a className="hero-link" href="#explore">Find your next experience <ArrowRight size={18}/></a><div className="social-proof"><div className="mini-avatars"><img src="https://i.pravatar.cc/64?img=47" alt=""/><img src="https://i.pravatar.cc/64?img=12" alt=""/><img src="https://i.pravatar.cc/64?img=49" alt=""/></div><span>A little less ordinary. A lot more together.</span></div></div><div className="hero-photo"><img src="https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=1400&q=90" alt="A crowd enjoying an atmospheric live concert"/><div className="photo-shade"/><div className="hero-tag"><span className="live-dot"/> OUT THERE, TOGETHER</div><div className="hero-caption"><span>For the nights you’ll talk about.</span><span className="circle-arrow"><MoveUpRight size={27}/></span></div><span className="photo-credit">YOUR NEXT “YOU HAD TO BE THERE.”</span></div></section>}
- <section className="explore" id="explore"><div className="section-top"><div><div className="eyebrow muted">{view==='discover'?'GO OUT. TUNE IN. SHOW UP.':view==='bookings'?'YOUR NEXT GREAT MEMORY':'THE ORGANIZER’S DESK'}</div><h2>{view==='discover'?'Something for your kind of curious.':view==='bookings'?'Your plans, all in one place.':'Make good things happen.'}</h2><p>{view==='discover'?'Big nights. Small discoveries. Find what feels like you.':view==='bookings'?'The experiences you’re looking forward to, and the ones you’ve lived.':'Create experiences and keep every detail in check.'}</p></div>{view==='admin'&&<button className="button" onClick={()=>setModal({type:'edit'})}><Plus size={18}/>Create event</button>}{view==='bookings'&&<button className="text-button" onClick={()=>navigate('discover')}>Explore events <ArrowUpRight size={17}/></button>}</div>
- {view!=='bookings'&&<><div className="search-row"><div className="search-box"><Search size={20}/><input aria-label="Search events" placeholder="Search events, venues, or a little inspiration..." value={query} onChange={e=>setQuery(e.target.value)}/>{query&&<button className="icon-button" aria-label="Clear search" onClick={()=>setQuery('')}><X size={16}/></button>}<span className="search-location"><MapPin size={16}/>Anywhere</span></div><button className={'filter-button '+(showFilters?'selected':'')} onClick={()=>setShowFilters(!showFilters)}><SlidersHorizontal size={17}/>Filters{Object.values(filters).some(Boolean)&&<span className="filter-dot"/>}</button></div>{showFilters&&<div className="filter-panel">{[['from','From date','date'],['to','To date','date'],['minPrice','Min price ($)','number'],['maxPrice','Max price ($)','number']].map(([key,label,type])=><label key={key}>{label}<input type={type} min={type==='number'?0:undefined} value={filters[key]} onChange={e=>setFilters({...filters,[key]:e.target.value})}/></label>)}<button className="text-button" onClick={()=>setFilters({from:'',to:'',minPrice:'',maxPrice:''})}>Reset</button></div>}<div className="category-row"><div className="categories">{categories.map(([name,Icon])=><button key={name} className={category===name?'selected':''} onClick={()=>setCategory(name)}><Icon size={16}/>{name}</button>)}</div><label className="sort">Sort by <select aria-label="Sort events" value={sort} onChange={e=>setSort(e.target.value)}><option value="date">Soonest first</option><option value="price">Lowest price</option></select></label></div></>}
- {!session?<div className="welcome-panel"><div className="welcome-icon"><Ticket size={30}/></div><h3>Your next great story starts here.</h3><p>Sign in to explore what’s happening and save your spot.</p><div className="welcome-actions"><button className="button" onClick={()=>setModal({type:'register'})}>Join the good times <ArrowUpRight size={17}/></button><button className="outline-button" onClick={()=>setModal({type:'login'})}>I have an account</button></div><p className="demo-note">Just looking around? <button onClick={()=>setModal({type:'login',demo:true})}>Try the demo account →</button></p></div>:loading?<div className="loading"><LoaderCircle className="spin"/>Finding your next experience…</div>:error?<div className="empty"><p role="alert">{error}</p><button className="button" onClick={changed}>Try again</button></div>:view==='bookings'?<div className="bookings">{bookings.length===0?<div className="empty"><Ticket size={36}/><h3>A little room for adventure.</h3><p>You haven’t booked an experience yet.</p><button className="button" onClick={()=>navigate('discover')}>Discover events <ArrowRight size={16}/></button></div>:bookings.map(b=><article className="booking-card" key={b.id}><img src={b.event.image||fallbackImage} alt=""/><div className="booking-info"><span className={'status '+b.status}>{b.status}</span><h3>{b.event.name}</h3><p><CalendarDays size={14}/>{date(b.event.date)} · {time(b.event.date)}</p><p><MapPin size={14}/>{b.event.venue}</p><small>Booking #{String(b.id).padStart(5,'0')} · {b.tickets} {b.tickets===1?'ticket':'tickets'} · {money(b.totalPrice)}</small></div>{b.status==='confirmed'&&new Date(b.event.date)>new Date()?<button className="outline-button" onClick={()=>setModal({type:'cancel',booking:b})}>Cancel booking</button>:<span className="booking-ended">{b.status==='cancelled'?'See you at the next one.':'Thanks for being there.'}</span>}</article>)}</div>:<><div className="results-count">{sorted.length} {view==='admin'?'events in your collection':'experiences to look forward to'}<span>Something memorable is just a ticket away.</span></div>{sorted.length?<div className="event-grid">{sorted.map(e=><article className="event-card" key={e.id}><button className="event-image" onClick={()=>setModal({type:'book',event:e})} aria-label={`View ${e.name}`}><img src={e.image||fallbackImage} alt={e.name}/><span className="category-badge">{e.category}</span><span className="date-badge"><strong>{new Date(e.date).getDate()}</strong>{new Date(e.date).toLocaleDateString('en-US',{month:'short'}).toUpperCase()}</span>{e.seats===0&&<span className="sold-out">SOLD OUT</span>}</button><div className="event-body"><div className="event-meta">{new Date(e.date).toLocaleDateString('en-US',{weekday:'short'})} · {time(e.date)}<span>{e.seats===0?'See you next time':e.seats<50?`Only ${e.seats} spots left`:`${e.seats} spots available`}</span></div><h3><button onClick={()=>setModal({type:'book',event:e})}>{e.name}</button></h3><p className="venue"><MapPin size={15}/>{e.venue}</p><div className="event-bottom"><span><strong>{money(e.price)}</strong>{e.price>0&&<small> / person</small>}</span>{view==='admin'?<button className="book-button" onClick={()=>setModal({type:'edit',event:e})}>Manage <ArrowUpRight size={16}/></button>:<button className="book-button" disabled={e.seats===0||new Date(e.date)<=new Date()} onClick={()=>setModal({type:'book',event:e})}>{e.seats===0?'Sold out':'Get tickets'}<ArrowUpRight size={16}/></button>}</div></div></article>)}</div>:<div className="empty"><Search size={32}/><h3>No matches just yet.</h3><p>Try a different search or clear your filters.</p><button className="outline-button" onClick={()=>{setQuery('');setCategory('All events');setFilters({from:'',to:'',minPrice:'',maxPrice:''})}}>Clear filters</button></div>}</>}
- </section>{view==='discover'&&<section className="bottom-banner"><span className="banner-spark">✳</span><div><h3>Life’s better when you show up.</h3><p>Make space for new people, new places, and a little spontaneity.</p></div><span className="banner-script">See you out there.</span></section>}</main><footer><a className="brand" href="#" onClick={()=>navigate('discover')}>gather.</a><span>Good people. Great experiences.</span><span className="copyright">© {new Date().getFullYear()} Gather</span></footer>
- {toast&&<div className="toast" role="status"><Check size={18}/>{toast}<button aria-label="Dismiss notification" onClick={()=>setToast('')}><X size={16}/></button></div>}
- {modal&&<Modal onClose={()=>setModal(null)}><ModalContent modal={modal} setModal={setModal} api={api} signedIn={signedIn} done={message=>{setModal(null);setToast(message);changed()}}/></Modal>}
- </>;
+import React, { useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  ArrowUpRight,
+  ArrowRight,
+  Search,
+  MapPin,
+  CalendarDays,
+  Ticket,
+  Music2,
+  Palette,
+  Utensils,
+  Mic2,
+  MoveUpRight,
+  SlidersHorizontal,
+  X,
+  Check,
+  Plus,
+  LogOut,
+  LayoutGrid,
+  Users,
+  LoaderCircle,
+} from "lucide-react";
+import "./style.css";
+import { Modal, ModalContent } from "./Dialogs.jsx";
+import { categories, money, date, time, fallbackImage } from "./shared.js";
+function App() {
+  const [session, setSession] = useState(() => {
+    try {
+      return JSON.parse(sessionStorage.getItem("gather-session"));
+    } catch {
+      return null;
+    }
+  });
+  const [view, setView] = useState("discover"),
+    [events, setEvents] = useState([]),
+    [bookings, setBookings] = useState([]),
+    [loading, setLoading] = useState(false),
+    [error, setError] = useState(""),
+    [toast, setToast] = useState(""),
+    [modal, setModal] = useState(null),
+    [category, setCategory] = useState("All events"),
+    [query, setQuery] = useState(""),
+    [filters, setFilters] = useState({
+      from: "",
+      to: "",
+      minPrice: "",
+      maxPrice: "",
+    }),
+    [showFilters, setShowFilters] = useState(false),
+    [sort, setSort] = useState("date"),
+    [refresh, setRefresh] = useState(0);
+  async function api(url, options = {}) {
+    const res = await fetch("/api" + url, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...(session ? { Authorization: `Bearer ${session.token}` } : {}),
+        ...options.headers,
+      },
+    });
+    const data = res.status === 204 ? null : await res.json();
+    if (!res.ok) {
+      if (res.status === 401 && session) {
+        setSession(null);
+        sessionStorage.removeItem("gather-session");
+      }
+      throw new Error(data?.error || "Unable to complete request.");
+    }
+    return data;
+  }
+  function signedIn(s) {
+    setSession(s);
+    sessionStorage.setItem("gather-session", JSON.stringify(s));
+    setModal(null);
+    setError("");
+  }
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(""), 5000);
+    return () => clearTimeout(t);
+  }, [toast]);
+  useEffect(() => {
+    if (!session) {
+      setEvents([]);
+      setBookings([]);
+      return;
+    }
+    let active = true;
+    setLoading(true);
+    setError("");
+    const params = new URLSearchParams({
+      ...filters,
+      q: query,
+      ...(category !== "All events" ? { category } : {}),
+      ...(view === "admin" ? { all: "true" } : {}),
+    });
+    const timer = setTimeout(async () => {
+      try {
+        const data = await api(
+          view === "bookings" ? "/bookings/me" : "/events/search?" + params,
+        );
+        if (active) {
+          if (view === "bookings") setBookings(data);
+          else setEvents(data);
+        }
+      } catch (e) {
+        if (active) setError(e.message);
+      } finally {
+        if (active) setLoading(false);
+      }
+    }, 180);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [session, view, query, category, filters, refresh]);
+  function navigate(v) {
+    setView(v);
+    setQuery("");
+    setCategory("All events");
+    setFilters({ from: "", to: "", minPrice: "", maxPrice: "" });
+    setError("");
+  }
+  const sorted = [...events].sort((a, b) =>
+    sort === "price" ? a.price - b.price : new Date(a.date) - new Date(b.date),
+  );
+  const changed = () => setRefresh((n) => n + 1);
+  return (
+    <>
+      <header>
+        <a
+          className="brand"
+          href="#"
+          onClick={(e) => {
+            e.preventDefault();
+            navigate("discover");
+          }}
+        >
+          <span className="brand-mark">
+            g<span>✳</span>
+          </span>
+          gather<span className="brand-dot">.</span>
+        </a>
+        <nav aria-label="Main navigation">
+          <button
+            className={view === "discover" ? "active" : ""}
+            onClick={() => navigate("discover")}
+          >
+            Discover events
+          </button>
+          <button
+            className={view === "bookings" ? "active" : ""}
+            onClick={() => navigate("bookings")}
+          >
+            My bookings
+          </button>
+          {session?.user.role === "admin" && (
+            <button
+              className={view === "admin" ? "active" : ""}
+              onClick={() => navigate("admin")}
+            >
+              Manage events
+            </button>
+          )}
+        </nav>
+        <div className="account">
+          {session ? (
+            <>
+              <span className="avatar">{session.user.name.slice(0, 1)}</span>
+              <span className="account-name">
+                {session.user.name.split(" ")[0]}
+              </span>
+              <button
+                className="icon-button"
+                aria-label="Sign out"
+                onClick={() => {
+                  setSession(null);
+                  sessionStorage.removeItem("gather-session");
+                  navigate("discover");
+                }}
+              >
+                <LogOut size={18} />
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                className="login"
+                onClick={() => setModal({ type: "login" })}
+              >
+                Log in
+              </button>
+              <button
+                className="button small"
+                onClick={() => setModal({ type: "register" })}
+              >
+                Get started <ArrowUpRight size={16} />
+              </button>
+            </>
+          )}
+        </div>
+      </header>
+      <main className="selection:bg-emerald-100">
+        {view === "discover" && (
+          <section className="hero">
+            <div className="hero-copy">
+              <div className="eyebrow">
+                <span /> GOOD TIMES START HERE
+              </div>
+              <h1>
+                Less scrolling.
+                <br />
+                More <em>living.</em>
+              </h1>
+              <p>
+                Find the moments that move you.
+                <br />
+                Live music, fresh ideas, and your next favorite memory.
+              </p>
+              <a className="hero-link" href="#explore">
+                Find your next experience <ArrowRight size={18} />
+              </a>
+              <div className="social-proof">
+                <div className="mini-avatars">
+                  <img src="https://i.pravatar.cc/64?img=47" alt="" />
+                  <img src="https://i.pravatar.cc/64?img=12" alt="" />
+                  <img src="https://i.pravatar.cc/64?img=49" alt="" />
+                </div>
+                <span>A little less ordinary. A lot more together.</span>
+              </div>
+            </div>
+            <div className="hero-photo">
+              <img
+                src="/images/concert.jpg"
+                alt="A crowd enjoying an atmospheric live concert"
+              />
+              <div className="photo-shade" />
+              <div className="hero-tag">
+                <span className="live-dot" /> OUT THERE, TOGETHER
+              </div>
+              <div className="hero-caption">
+                <span>For the nights you’ll talk about.</span>
+                <span className="circle-arrow">
+                  <MoveUpRight size={27} />
+                </span>
+              </div>
+              <span className="photo-credit">
+                YOUR NEXT “YOU HAD TO BE THERE.”
+              </span>
+            </div>
+          </section>
+        )}
+        <section className="explore" id="explore">
+          <div className="section-top">
+            <div>
+              <div className="eyebrow muted">
+                {view === "discover"
+                  ? "GO OUT. TUNE IN. SHOW UP."
+                  : view === "bookings"
+                    ? "YOUR NEXT GREAT MEMORY"
+                    : "THE ORGANIZER’S DESK"}
+              </div>
+              <h2>
+                {view === "discover"
+                  ? "Something for your kind of curious."
+                  : view === "bookings"
+                    ? "Your plans, all in one place."
+                    : "Make good things happen."}
+              </h2>
+              <p>
+                {view === "discover"
+                  ? "Big nights. Small discoveries. Find what feels like you."
+                  : view === "bookings"
+                    ? "The experiences you’re looking forward to, and the ones you’ve lived."
+                    : "Create experiences and keep every detail in check."}
+              </p>
+            </div>
+            {view === "admin" && (
+              <button
+                className="button"
+                onClick={() => setModal({ type: "edit" })}
+              >
+                <Plus size={18} />
+                Create event
+              </button>
+            )}
+            {view === "bookings" && (
+              <button
+                className="text-button"
+                onClick={() => navigate("discover")}
+              >
+                Explore events <ArrowUpRight size={17} />
+              </button>
+            )}
+          </div>
+          {view !== "bookings" && (
+            <>
+              <div className="search-row">
+                <div className="search-box">
+                  <Search size={20} />
+                  <input
+                    aria-label="Search events"
+                    placeholder="Search events, venues, or a little inspiration..."
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                  />
+                  {query && (
+                    <button
+                      className="icon-button"
+                      aria-label="Clear search"
+                      onClick={() => setQuery("")}
+                    >
+                      <X size={16} />
+                    </button>
+                  )}
+                  <span className="search-location">
+                    <MapPin size={16} />
+                    Anywhere
+                  </span>
+                </div>
+                <button
+                  className={"filter-button " + (showFilters ? "selected" : "")}
+                  onClick={() => setShowFilters(!showFilters)}
+                >
+                  <SlidersHorizontal size={17} />
+                  Filters
+                  {Object.values(filters).some(Boolean) && (
+                    <span className="filter-dot" />
+                  )}
+                </button>
+              </div>
+              {showFilters && (
+                <div className="filter-panel">
+                  {[
+                    ["from", "From date", "date"],
+                    ["to", "To date", "date"],
+                    ["minPrice", "Min price ($)", "number"],
+                    ["maxPrice", "Max price ($)", "number"],
+                  ].map(([key, label, type]) => (
+                    <label key={key}>
+                      {label}
+                      <input
+                        type={type}
+                        min={type === "number" ? 0 : undefined}
+                        value={filters[key]}
+                        onChange={(e) =>
+                          setFilters({ ...filters, [key]: e.target.value })
+                        }
+                      />
+                    </label>
+                  ))}
+                  <button
+                    className="text-button"
+                    onClick={() =>
+                      setFilters({
+                        from: "",
+                        to: "",
+                        minPrice: "",
+                        maxPrice: "",
+                      })
+                    }
+                  >
+                    Reset
+                  </button>
+                </div>
+              )}
+              <div className="category-row">
+                <div className="categories">
+                  {categories.map(([name, Icon]) => (
+                    <button
+                      key={name}
+                      className={category === name ? "selected" : ""}
+                      onClick={() => setCategory(name)}
+                    >
+                      <Icon size={16} />
+                      {name}
+                    </button>
+                  ))}
+                </div>
+                <label className="sort">
+                  Sort by{" "}
+                  <select
+                    aria-label="Sort events"
+                    value={sort}
+                    onChange={(e) => setSort(e.target.value)}
+                  >
+                    <option value="date">Soonest first</option>
+                    <option value="price">Lowest price</option>
+                  </select>
+                </label>
+              </div>
+            </>
+          )}
+          {!session ? (
+            <div className="welcome-panel">
+              <div className="welcome-icon">
+                <Ticket size={30} />
+              </div>
+              <h3>Your next great story starts here.</h3>
+              <p>Sign in to explore what’s happening and save your spot.</p>
+              <div className="welcome-actions">
+                <button
+                  className="button"
+                  onClick={() => setModal({ type: "register" })}
+                >
+                  Join the good times <ArrowUpRight size={17} />
+                </button>
+                <button
+                  className="outline-button"
+                  onClick={() => setModal({ type: "login" })}
+                >
+                  I have an account
+                </button>
+              </div>
+              <p className="demo-note">
+                Just looking around?{" "}
+                <button onClick={() => setModal({ type: "login", demo: true })}>
+                  Try the demo account →
+                </button>
+              </p>
+            </div>
+          ) : loading ? (
+            <div className="loading">
+              <LoaderCircle className="spin" />
+              Finding your next experience…
+            </div>
+          ) : error ? (
+            <div className="empty">
+              <p role="alert">{error}</p>
+              <button className="button" onClick={changed}>
+                Try again
+              </button>
+            </div>
+          ) : view === "bookings" ? (
+            <div className="bookings">
+              {bookings.length === 0 ? (
+                <div className="empty">
+                  <Ticket size={36} />
+                  <h3>A little room for adventure.</h3>
+                  <p>You haven’t booked an experience yet.</p>
+                  <button
+                    className="button"
+                    onClick={() => navigate("discover")}
+                  >
+                    Discover events <ArrowRight size={16} />
+                  </button>
+                </div>
+              ) : (
+                bookings.map((b) => (
+                  <article className="booking-card" key={b.id}>
+                    <img src={b.event.image || fallbackImage} alt="" />
+                    <div className="booking-info">
+                      <span className={"status " + b.status}>{b.status}</span>
+                      <h3>{b.event.name}</h3>
+                      <p>
+                        <CalendarDays size={14} />
+                        {date(b.event.date)} · {time(b.event.date)}
+                      </p>
+                      <p>
+                        <MapPin size={14} />
+                        {b.event.venue}
+                      </p>
+                      <small>
+                        Booking #{String(b.id).padStart(5, "0")} · {b.tickets}{" "}
+                        {b.tickets === 1 ? "ticket" : "tickets"} ·{" "}
+                        {money(b.totalPrice)}
+                      </small>
+                    </div>
+                    {b.status === "confirmed" &&
+                    new Date(b.event.date) > new Date() ? (
+                      <button
+                        className="outline-button"
+                        onClick={() => setModal({ type: "cancel", booking: b })}
+                      >
+                        Cancel booking
+                      </button>
+                    ) : (
+                      <span className="booking-ended">
+                        {b.status === "cancelled"
+                          ? "See you at the next one."
+                          : "Thanks for being there."}
+                      </span>
+                    )}
+                  </article>
+                ))
+              )}
+            </div>
+          ) : (
+            <>
+              <div className="results-count">
+                {sorted.length}{" "}
+                {view === "admin"
+                  ? "events in your collection"
+                  : "experiences to look forward to"}
+                <span>Something memorable is just a ticket away.</span>
+              </div>
+              {sorted.length ? (
+                <div className="event-grid">
+                  {sorted.map((e) => (
+                    <article className="event-card" key={e.id}>
+                      <button
+                        className="event-image"
+                        onClick={() => setModal({ type: "book", event: e })}
+                        aria-label={`View ${e.name}`}
+                      >
+                        <img src={e.image || fallbackImage} alt={e.name} />
+                        <span className="category-badge">{e.category}</span>
+                        <span className="date-badge">
+                          <strong>{new Date(e.date).getDate()}</strong>
+                          {new Date(e.date)
+                            .toLocaleDateString("en-US", { month: "short" })
+                            .toUpperCase()}
+                        </span>
+                        {e.seats === 0 && (
+                          <span className="sold-out">SOLD OUT</span>
+                        )}
+                      </button>
+                      <div className="event-body">
+                        <div className="event-meta">
+                          {new Date(e.date).toLocaleDateString("en-US", {
+                            weekday: "short",
+                          })}{" "}
+                          · {time(e.date)}
+                          <span>
+                            {e.seats === 0
+                              ? "See you next time"
+                              : e.seats < 50
+                                ? `Only ${e.seats} spots left`
+                                : `${e.seats} spots available`}
+                          </span>
+                        </div>
+                        <h3>
+                          <button
+                            onClick={() => setModal({ type: "book", event: e })}
+                          >
+                            {e.name}
+                          </button>
+                        </h3>
+                        <p className="venue">
+                          <MapPin size={15} />
+                          {e.venue}
+                        </p>
+                        <div className="event-bottom">
+                          <span>
+                            <strong>{money(e.price)}</strong>
+                            {e.price > 0 && <small> / person</small>}
+                          </span>
+                          {view === "admin" ? (
+                            <button
+                              className="book-button"
+                              onClick={() =>
+                                setModal({ type: "edit", event: e })
+                              }
+                            >
+                              Manage <ArrowUpRight size={16} />
+                            </button>
+                          ) : (
+                            <button
+                              className="book-button"
+                              disabled={
+                                e.seats === 0 || new Date(e.date) <= new Date()
+                              }
+                              onClick={() =>
+                                setModal({ type: "book", event: e })
+                              }
+                            >
+                              {e.seats === 0 ? "Sold out" : "Get tickets"}
+                              <ArrowUpRight size={16} />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <div className="empty">
+                  <Search size={32} />
+                  <h3>No matches just yet.</h3>
+                  <p>Try a different search or clear your filters.</p>
+                  <button
+                    className="outline-button"
+                    onClick={() => {
+                      setQuery("");
+                      setCategory("All events");
+                      setFilters({
+                        from: "",
+                        to: "",
+                        minPrice: "",
+                        maxPrice: "",
+                      });
+                    }}
+                  >
+                    Clear filters
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </section>
+        {view === "discover" && (
+          <section className="bottom-banner">
+            <span className="banner-spark">✳</span>
+            <div>
+              <h3>Life’s better when you show up.</h3>
+              <p>
+                Make space for new people, new places, and a little spontaneity.
+              </p>
+            </div>
+            <span className="banner-script">See you out there.</span>
+          </section>
+        )}
+      </main>
+      <footer>
+        <a className="brand" href="#" onClick={() => navigate("discover")}>
+          gather.
+        </a>
+        <span>Good people. Great experiences.</span>
+        <span className="copyright">© {new Date().getFullYear()} Gather</span>
+      </footer>
+      {toast && (
+        <div className="toast" role="status">
+          <Check size={18} />
+          {toast}
+          <button
+            aria-label="Dismiss notification"
+            onClick={() => setToast("")}
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
+      {modal && (
+        <Modal onClose={() => setModal(null)}>
+          <ModalContent
+            modal={modal}
+            setModal={setModal}
+            api={api}
+            signedIn={signedIn}
+            done={(message) => {
+              setModal(null);
+              setToast(message);
+              changed();
+            }}
+          />
+        </Modal>
+      )}
+    </>
+  );
 }
-const fallbackImage='https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=900&q=85';
-function Modal({children,onClose}){useEffect(()=>{const before=document.activeElement;const original=document.body.style.overflow;document.body.style.overflow='hidden';const listener=e=>{if(e.key==='Escape')onClose();if(e.key==='Tab'){const items=[...document.querySelectorAll('[role="dialog"] button:not([disabled]),[role="dialog"] input,[role="dialog"] select,[role="dialog"] textarea')];const first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}};document.addEventListener('keydown',listener);document.querySelector('[role="dialog"] input, [role="dialog"] button')?.focus();return()=>{document.body.style.overflow=original;document.removeEventListener('keydown',listener);before?.focus()}},[]);return <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><section role="dialog" aria-modal="true" aria-labelledby="modal-title" className="modal"><button className="modal-close icon-button" aria-label="Close dialog" onClick={onClose}><X size={20}/></button>{children}</section></div>}
-function ModalContent({modal,setModal,api,signedIn,done}){
- const [busy,setBusy]=useState(false),[error,setError]=useState(''),[tickets,setTickets]=useState(1),[addSeats,setAddSeats]=useState(10),[confirmDelete,setConfirmDelete]=useState(false);
- const e=modal.event;
- async function run(action){setBusy(true);setError('');try{await action()}catch(e){setError(e.message)}finally{setBusy(false)}}
- const submitAuth=ev=>{ev.preventDefault();const data=Object.fromEntries(new FormData(ev.target));run(async()=>signedIn(await api('/auth/'+modal.type,{method:'POST',body:JSON.stringify(data)})))};
- if(['login','register'].includes(modal.type))return <><div className="modal-symbol">✳</div><div className="eyebrow muted">YOUR PEOPLE ARE OUT THERE</div><h2 id="modal-title">{modal.type==='login'?'Good to see you again.':'Make room for memorable.'}</h2><p className="modal-intro">{modal.type==='login'?'Sign in and find your next great experience.':'Create your account. Your next adventure is waiting.'}</p><form onSubmit={submitAuth} key={modal.type}>{modal.type==='register'&&<label>Your name<input name="name" autoComplete="name" required maxLength={80} placeholder="Alex Morgan"/></label>}<label>Email address<input name="email" type="email" autoComplete="email" required defaultValue={modal.demo?'demo@gather.local':''} placeholder="you@example.com"/></label><label>Password<input name="password" type="password" autoComplete={modal.type==='login'?'current-password':'new-password'} minLength={modal.type==='register'?10:undefined} maxLength={128} required defaultValue={modal.demo?'GatherDemo2026!':''} placeholder={modal.type==='register'?'At least 10 characters':'Your password'}/></label>{error&&<p className="form-error" role="alert">{error}</p>}<button className="button full" disabled={busy}>{busy?'One moment…':modal.type==='login'?'Log in':'Create account'}<ArrowRight size={17}/></button></form><p className="switch-auth">{modal.type==='login'?'New around here?':'Already part of the crowd?'} <button onClick={()=>{setError('');setModal({type:modal.type==='login'?'register':'login'})}}>{modal.type==='login'?'Create an account':'Log in'}</button></p>{modal.demo&&<p className="demo-note">Demo login is prefilled. Admin: admin@gather.local with the same password.</p>}</>;
- if(modal.type==='book')return <><img className="modal-event-image" src={e.image||fallbackImage} alt=""/><span className="eyebrow muted">{e.category} · {e.code}</span><h2 id="modal-title">{e.name}</h2><p className="detail-line"><CalendarDays size={17}/>{new Date(e.date).toLocaleDateString('en-US',{dateStyle:'full'})} · {time(e.date)}</p><p className="detail-line"><MapPin size={17}/>{e.venue}</p><p className="modal-intro">{e.description}</p><form onSubmit={ev=>{ev.preventDefault();run(async()=>{await api(`/events/${e.id}/book`,{method:'POST',body:JSON.stringify({tickets:Number(tickets)})});done('You’re going! Your tickets are in My bookings.');})}}><div className="ticket-picker"><div><strong>Your tickets</strong><small>{e.seats} available · {money(e.price)} each</small></div><input aria-label="Number of tickets" type="number" min="1" max={e.seats} step="1" required value={tickets} onChange={ev=>setTickets(ev.target.value)}/></div><div className="total"><span>Total</span><strong>{money(e.price*Number(tickets))}</strong></div>{error&&<p className="form-error" role="alert">{error}</p>}<button className="button full" disabled={busy||e.seats===0||new Date(e.date)<=new Date()}>{busy?'Reserving your spot…':e.seats===0?'Sold out':'Confirm booking'}<Ticket size={17}/></button><p className="fine-print">Cancel any time before the event starts. No payment is collected in this demo.</p></form></>;
- if(modal.type==='cancel')return <><div className="modal-symbol"><Ticket/></div><h2 id="modal-title">Plans changed?</h2><p className="modal-intro">Cancel your {modal.booking.tickets} ticket(s) for <strong>{modal.booking.event.name}</strong>? Your seats will be made available to someone else.</p>{error&&<p className="form-error" role="alert">{error}</p>}<button className="button full danger" disabled={busy} onClick={()=>run(async()=>{await api(`/bookings/${modal.booking.id}/cancel`,{method:'POST'});done('Booking cancelled. We’ll see you at the next one.');})}>{busy?'Cancelling…':'Yes, cancel booking'}</button><button className="text-button full" onClick={()=>setModal(null)}>Keep my tickets</button></>;
- if(modal.type==='edit')return <><div className="eyebrow muted">FOR THE MOMENTS THAT MATTER</div><h2 id="modal-title">{e?'Edit your event.':'Create something great.'}</h2><form onSubmit={ev=>{ev.preventDefault();const data=Object.fromEntries(new FormData(ev.target));data.price=Number(data.price);data.seats=Number(data.seats);data.date=new Date(data.date).toISOString();run(async()=>{await api(e?`/events/${e.id}`:'/events',{method:e?'PUT':'POST',body:JSON.stringify(data)});done(e?'Event updated.':'Your event is ready to discover.');})}}><label>Event name<input name="name" defaultValue={e?.name} required maxLength={160}/></label><div className="form-grid"><label>Unique event code<input name="code" defaultValue={e?.code} required maxLength={160}/></label><label>Category<select name="category" defaultValue={e?.category||'Music'}>{categories.slice(1).map(([c])=><option key={c}>{c}</option>)}</select></label></div><label>Venue<input name="venue" defaultValue={e?.venue} required maxLength={160}/></label><label>Date and time (your local time)<input name="date" type="datetime-local" defaultValue={e?new Date(new Date(e.date)-new Date(e.date).getTimezoneOffset()*60000).toISOString().slice(0,16):''} required/></label><div className="form-grid"><label>Ticket price ($)<input name="price" type="number" min="0" max="1000000" step="0.01" defaultValue={e?.price??0} required/></label><label>Available seats<input name="seats" type="number" min="0" max="1000000" step="1" defaultValue={e?.seats??100} required/></label></div><label>Description<textarea name="description" defaultValue={e?.description} maxLength={5000} rows="3"/></label><label>Image URL (HTTPS)<input name="image" type="url" pattern="https://.*" defaultValue={e?.image} placeholder="https://images.unsplash.com/..."/></label>{error&&<p className="form-error" role="alert">{error}</p>}<button className="button full" disabled={busy}>{busy?'Saving…':e?'Save changes':'Create event'}<Check size={17}/></button></form>{e&&<div className="admin-extras"><form onSubmit={ev=>{ev.preventDefault();run(async()=>{await api(`/events/${e.id}/add-seats`,{method:'POST',body:JSON.stringify({seats:Number(addSeats)})});done('Extra seats added.');})}}><label>Add more seats<input aria-label="Additional seats" type="number" min="1" max="1000000" step="1" required value={addSeats} onChange={ev=>setAddSeats(ev.target.value)}/></label><button className="outline-button" disabled={busy}>Add seats</button></form><button className="delete-button" disabled={busy} onClick={()=>{if(!confirmDelete){setConfirmDelete(true);return;}run(async()=>{await api(`/events/${e.id}`,{method:'DELETE'});done('Event deleted.');})}}>{confirmDelete?'Confirm permanent deletion':'Delete event'}</button>{confirmDelete&&<p className="fine-print">Events with booking records are protected from deletion.</p>}</div>}</>;
-}
-createRoot(document.getElementById('root')).render(<App/>);
+createRoot(document.getElementById("root")).render(<App />);
