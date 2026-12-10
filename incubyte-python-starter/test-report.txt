@@ -1,0 +1,11 @@
+test_booking_cannot_restore_inventory_for_a_different_event (tests.test_booking.BookingTests.test_booking_cannot_restore_inventory_for_a_different_event) ... ok
+test_booking_snapshots_total_records_owner_and_decreases_seats (tests.test_booking.BookingTests.test_booking_snapshots_total_records_owner_and_decreases_seats) ... ok
+test_cannot_book_at_or_after_start (tests.test_booking.BookingTests.test_cannot_book_at_or_after_start) ... ok
+test_invalid_ticket_counts_do_not_change_seats (tests.test_booking.BookingTests.test_invalid_ticket_counts_do_not_change_seats) ... ok
+test_other_user_and_late_cancellation_are_rejected (tests.test_booking.BookingTests.test_other_user_and_late_cancellation_are_rejected) ... ok
+test_owner_can_cancel_once_and_restore_seats (tests.test_booking.BookingTests.test_owner_can_cancel_once_and_restore_seats) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+OK
