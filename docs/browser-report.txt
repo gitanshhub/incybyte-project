@@ -1,0 +1,7 @@
+PASS Demo login and protected event discovery
+PASS Category and text filtering
+PASS Two-ticket booking and owner cancellation
+PASS Registration creates a working authenticated account
+PASS Admin create, add seats, edit and delete
+PASS Mobile 390px discovery and booking dialog have no horizontal overflow
+PASS No browser runtime errors
