@@ -4,6 +4,8 @@ A full-stack event discovery and ticket booking application built for the TDD Ev
 
 The original assignment and delivered scope are described in [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
 
+The assessment implementation lives at this repository’s root and uses Node.js, Express, React, Tailwind and persistent SQLite. `incubyte-python-starter/` preserves the earlier Python domain exercise and its original history bundle. The full application implements the required API and UI workflows.
+
 ## Run locally
 
 Prerequisite: **Node.js 24 or newer** and npm. No database service is needed.
@@ -147,6 +149,8 @@ public/images/        Bundled event photography
 
 **Impact and reflection:** AI sped up implementation, broad test coverage and responsive UI construction. Verification still mattered: the first dependency/test attempts were blocked by sandbox networking, a regression test exposed malformed filter handling, and visual inspection found external photographs had not loaded. Those issues were addressed and checks repeated. The user should review the implementation, understand the transaction and authentication choices, and add their own honest reflection before discussing it in an interview. This document does not claim the user manually authored or reviewed the generated code.
 
+**Completion review:** Codex reviewed the supplied assessment against the existing application, refreshed the browser screenshots, and reran the production build, 17 API tests with coverage, seven browser check groups, formatting checks, and six Python starter tests. The tested application passed these checks.
+
 **Conversation evidence:** This environment does not provide a supported raw conversation export API. `prompts/README.md` explains how to add the unedited export or a public share link. A fabricated or summarized transcript is deliberately not included. **Add the complete conversation evidence before submitting the assessment.**
 
 ## Scope and deployment notes
@@ -166,4 +170,4 @@ git bundle create your-full-name.bundle --all
 git bundle verify your-full-name.bundle
 ```
 
-Upload the verified bundle using the assessment’s upload link, or push the repository to a public GitHub repository you own. A prepared bundle delivered with this build is a working snapshot; regenerate it after adding the required conversation evidence. The source is published at https://github.com/gitanshhub/browerstack-project at the user’s request. No public application deployment has been performed.
+Upload the verified bundle using the assessment’s upload link, or push the repository to a public GitHub repository you own. A prepared bundle delivered with this build is a working snapshot; regenerate it after adding the required conversation evidence. The source is published at https://github.com/gitanshhub/incybyte-project at the user’s request. No public application deployment has been performed.

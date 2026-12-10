@@ -1,6 +1,6 @@
 # Event Ticket Booking System — starter checkpoint
 
-The first slice of the Incubyte kata, not a submit-ready assessment. Run all six Python 3.12 tests from the repository root:
+This directory preserves the first slice of the Incubyte kata. The completed React/Express/SQLite application is at the parent repository root. See [the main README](../README.md) for setup, tests, screenshots and remaining submission evidence. Run all six Python tests from this directory:
 
 ```sh
 python -m unittest discover -v
@@ -8,7 +8,7 @@ python -m unittest discover -v
 
 Tests were committed first. The next commit implements the booking and cancellation rules. Money uses integer minor units, and booking prices are captured at booking time. The domain uses an explicit clock value for deterministic tests. The code does not persist state yet.
 
-## Next steps
+## Earlier checkpoint plan
 
 1. Write API integration tests, then add FastAPI and file-backed SQLite. Enforce unique event codes at the database level. Write inventory and booking changes in one transaction, and test two requests competing for the last seat.
 2. Add registration/login and JWT checks; admin-only event changes, event search, and booking history. Do not let registration choose an admin role.
