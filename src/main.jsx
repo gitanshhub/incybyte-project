@@ -23,8 +23,16 @@ import {
 } from "lucide-react";
 import "./style.css";
 import { Modal, ModalContent } from "./Dialogs.jsx";
-import { categories, money, date, time, fallbackImage } from "./shared.js";
+import {
+  categories,
+  money,
+  date,
+  time,
+  fallbackImage,
+  useCurrentTime,
+} from "./shared.js";
 function App() {
+  const now = useCurrentTime();
   const [session, setSession] = useState(() => {
     try {
       return JSON.parse(sessionStorage.getItem("gather-session"));
@@ -468,7 +476,7 @@ function App() {
                       </small>
                     </div>
                     {b.status === "confirmed" &&
-                    new Date(b.event.date) > new Date() ? (
+                    new Date(b.event.date).getTime() > now ? (
                       <button
                         className="outline-button"
                         onClick={() => setModal({ type: "cancel", booking: b })}
@@ -559,7 +567,8 @@ function App() {
                             <button
                               className="book-button"
                               disabled={
-                                e.seats === 0 || new Date(e.date) <= new Date()
+                                e.seats === 0 ||
+                                new Date(e.date).getTime() <= now
                               }
                               onClick={() =>
                                 setModal({ type: "book", event: e })

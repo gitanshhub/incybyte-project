@@ -225,8 +225,8 @@ export function createApp({ dbPath, secret, staticDir } = {}) {
       if (value !== undefined && value !== "") {
         if (!Number.isFinite(Number(value)) || Number(value) < 0)
           fail(400, "Invalid price filter.");
-        sql += ` AND priceCents ${operator} ?`;
-        params.push(Math.round(Number(value) * 100));
+        sql += ` AND priceCents / 100.0 ${operator} ?`;
+        params.push(Number(value));
       }
     sql += " ORDER BY date,id";
     res.json(

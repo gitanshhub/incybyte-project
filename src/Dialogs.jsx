@@ -7,7 +7,13 @@ import {
   Ticket,
   Check,
 } from "lucide-react";
-import { categories, money, time, fallbackImage } from "./shared.js";
+import {
+  categories,
+  money,
+  time,
+  fallbackImage,
+  useCurrentTime,
+} from "./shared.js";
 export function Modal({ children, onClose }) {
   useEffect(() => {
     const before = document.activeElement;
@@ -68,6 +74,7 @@ export function Modal({ children, onClose }) {
   );
 }
 export function ModalContent({ modal, setModal, api, signedIn, done }) {
+  const now = useCurrentTime();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [tickets, setTickets] = useState(1),
@@ -255,7 +262,9 @@ export function ModalContent({ modal, setModal, api, signedIn, done }) {
           )}
           <button
             className="button full"
-            disabled={busy || e.seats === 0 || new Date(e.date) <= new Date()}
+            disabled={
+              busy || e.seats === 0 || new Date(e.date).getTime() <= now
+            }
           >
             {busy
               ? "Reserving your spot…"

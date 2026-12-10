@@ -111,12 +111,20 @@ The API suite creates an isolated, temporary **file-backed** SQLite database per
 The browser suite uses Playwright with headless Chromium. It performs real registration/login, category/text search, booking/cancellation and administrator create/edit/add-seats/delete flows. It captures desktop and mobile screenshots and checks 390px layouts for horizontal overflow. It writes a test account and cancelled booking to the demo database, and deletes its temporary admin event. Run it against demo data, not a live deployment.
 
 Reports:
-- [API coverage report](docs/test-report.txt): 17 passing tests; 95.77% API line coverage, 79.51% branch coverage at the recorded run.
-- [Browser test report](docs/browser-report.txt): seven passing flow/check groups.
+- [API coverage report](docs/test-report.txt): 19 passing tests; 95.77% API line coverage, 79.51% branch coverage at the recorded run.
+- [Browser test report](docs/browser-report.txt): eight passing flow/check groups.
 - [Initial test-first attempt](docs/tdd-red.txt), [initial green run](docs/tdd-green.txt).
 - [Validation regression red run](docs/validation-red.txt), [green run](docs/validation-green.txt).
 
 Tests were committed before the API implementation. The initial red execution was blocked by missing dependencies while the environment proxy was unreachable, rather than a business assertion. The later validation cycle records an actual assertion failure (500 instead of 400 for repeated filter parameters), followed by its fix. The history retains both facts instead of presenting infrastructure failures as passing TDD evidence.
+
+## Assessment review
+
+The latest review verified all required REST routes, JWT authentication, administrator permissions, persistent SQLite storage, unique event codes, inventory validation, price snapshots, booking ownership and cancellation rules. Browser checks cover registration, login, search, booking, cancellation, event administration and the mobile layout.
+
+Regression tests exposed and fixed two additional issues. Price filters now preserve exact bounds between cents. Booking and cancellation controls refresh as time passes so an open page reflects event start times. The failing runs are recorded in `docs/review-red.txt` and `docs/expiry-red.txt`; current passing results are in the API and browser reports.
+
+The required original conversation evidence still needs the exports or public share links from every AI session. The assessment receipt date is unavailable here, so the requirement that the first commit postdate receipt needs verification against your invitation. Public deployment is optional.
 
 ## Project structure
 
@@ -149,7 +157,7 @@ public/images/        Bundled event photography
 
 **Impact and reflection:** AI sped up implementation, broad test coverage and responsive UI construction. Verification still mattered: the first dependency/test attempts were blocked by sandbox networking, a regression test exposed malformed filter handling, and visual inspection found external photographs had not loaded. Those issues were addressed and checks repeated. The user should review the implementation, understand the transaction and authentication choices, and add their own honest reflection before discussing it in an interview. This document does not claim the user manually authored or reviewed the generated code.
 
-**Completion review:** Codex reviewed the supplied assessment against the existing application, refreshed the browser screenshots, and reran the production build, 17 API tests with coverage, seven browser check groups, formatting checks, and six Python starter tests. The tested application passed these checks.
+**Completion review:** Codex reviewed the supplied assessment against the existing application, refreshed the browser screenshots, and reran the production build, 19 API tests with coverage, eight browser check groups, formatting checks, and six Python starter tests. The tested application passed these checks.
 
 **Conversation evidence:** This environment does not provide a supported raw conversation export API. `prompts/README.md` explains how to add the unedited export or a public share link. A fabricated or summarized transcript is deliberately not included. **Add the complete conversation evidence before submitting the assessment.**
 

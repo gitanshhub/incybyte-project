@@ -16,6 +16,7 @@ const check = (label) => {
   console.log(results.at(-1));
 };
 try {
+  await page.clock.install();
   await page.goto("http://127.0.0.1:3000");
   await page.getByRole("button", { name: "Try the demo account →" }).click();
   await page
@@ -141,7 +142,6 @@ try {
     "Mobile 390px discovery and booking dialog have no horizontal overflow",
   );
   await page.getByRole("button", { name: "Get tickets" }).first().click();
-  await page.clock.install();
   await page.clock.setSystemTime(new Date("2100-01-01T00:00:00Z"));
   await page.clock.runFor(1100);
   assert.equal(

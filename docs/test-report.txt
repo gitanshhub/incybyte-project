@@ -2,31 +2,33 @@
 > gather-event-booking@1.0.0 test:coverage
 > node --experimental-test-coverage --test tests/*.test.js
 
-✔ registration, login and protected routes (248.858835ms)
-✔ admin permissions and unique codes on create and update (111.206943ms)
-✔ search filters upcoming events by text, category, date and price (100.745286ms)
-✔ booking records snapshot price and atomically decrements seats (97.05936ms)
-✔ reject invalid ticket count 0 without changing inventory (92.813582ms)
-✔ reject invalid ticket count -1 without changing inventory (92.227263ms)
-✔ reject invalid ticket count 1.5 without changing inventory (107.190839ms)
-✔ reject invalid ticket count 6 without changing inventory (95.548037ms)
-✔ reject invalid ticket count 2 without changing inventory (91.381192ms)
-✔ reject invalid ticket count null without changing inventory (98.66767ms)
-✔ cannot book past events or oversell concurrent requests (100.421101ms)
-✔ only owner cancels once before start and seats are restored (99.518399ms)
-✔ cancellation after start is refused (134.135397ms)
-✔ admin adds seats and deletion preserves booking records (109.95665ms)
-✔ malformed filter arrays receive a clear validation error (97.195852ms)
-✔ invalid event inputs and seat additions preserve the event (121.039799ms)
-✔ bookings are private and survive reopening the database (102.226141ms)
-ℹ tests 17
+✔ registration, login and protected routes (326.760991ms)
+✔ admin permissions and unique codes on create and update (111.441067ms)
+✔ search filters upcoming events by text, category, date and price (106.244084ms)
+✔ booking records snapshot price and atomically decrements seats (105.582394ms)
+✔ reject invalid ticket count 0 without changing inventory (99.453037ms)
+✔ reject invalid ticket count -1 without changing inventory (107.848386ms)
+✔ reject invalid ticket count 1.5 without changing inventory (97.166535ms)
+✔ reject invalid ticket count 6 without changing inventory (99.58538ms)
+✔ reject invalid ticket count 2 without changing inventory (100.375384ms)
+✔ reject invalid ticket count null without changing inventory (97.024835ms)
+✔ cannot book past events or oversell concurrent requests (105.586523ms)
+✔ only owner cancels once before start and seats are restored (100.490246ms)
+✔ cancellation after start is refused (104.361681ms)
+✔ admin adds seats and deletion preserves booking records (119.077448ms)
+✔ malformed filter arrays receive a clear validation error (135.280236ms)
+✔ invalid event inputs and seat additions preserve the event (114.690509ms)
+✔ bookings are private and survive reopening the database (93.108439ms)
+✔ price filters respect exact bounds between cents (112.631731ms)
+✔ registration cannot grant administrator privileges (131.453454ms)
+ℹ tests 19
 ℹ suites 0
-ℹ pass 17
+ℹ pass 19
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 2190.972282
+ℹ duration_ms 2632.960055
 ℹ start of coverage report
 ℹ --------------------------------------------------------------------------
 ℹ file      | line % | branch % | funcs % | uncovered lines
