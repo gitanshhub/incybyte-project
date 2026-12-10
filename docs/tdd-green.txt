@@ -1,0 +1,26 @@
+
+> gather-event-booking@1.0.0 test
+> node --test tests/*.test.js
+
+✔ registration, login and protected routes (374.401435ms)
+✔ admin permissions and unique codes on create and update (166.638382ms)
+✔ search filters upcoming events by text, category, date and price (144.777482ms)
+✔ booking records snapshot price and atomically decrements seats (144.611064ms)
+✔ reject invalid ticket count 0 without changing inventory (134.377802ms)
+✔ reject invalid ticket count -1 without changing inventory (128.935887ms)
+✔ reject invalid ticket count 1.5 without changing inventory (132.664301ms)
+✔ reject invalid ticket count 6 without changing inventory (118.425178ms)
+✔ reject invalid ticket count 2 without changing inventory (121.360624ms)
+✔ reject invalid ticket count null without changing inventory (147.146383ms)
+✔ cannot book past events or oversell concurrent requests (138.594798ms)
+✔ only owner cancels once before start and seats are restored (161.973915ms)
+✔ cancellation after start is refused (136.779326ms)
+✔ admin adds seats and deletion preserves booking records (154.97993ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2551.668296
