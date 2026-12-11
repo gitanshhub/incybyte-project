@@ -37,6 +37,8 @@ This review covers the executable application, the preserved Python starter, tes
 
 The inventory precondition is optional for existing API callers. The application always sends it when editing. Clients intentionally replacing seat counts through the API should supply the observed `expectedSeats` to obtain conflict protection.
 
+- The administrator category selector only supported fixed categories. It now accepts custom categories with suggestions, including Theatre. The browser workflow verifies creation and category preservation through an edit.
+
 ## TDD evidence and limits
 
 The history preserves failing tests before fixes for malformed queries, exact price bounds, expiry controls, stale inventory edits and non-ISO date filtering. The `*-red.txt` files record those failures. The initial test execution failed on missing dependencies, so it does not demonstrate a failing business assertion. Some supplementary coverage, including the administrator provisioning regression, was added after the implementation change. The history accurately records that sequence.

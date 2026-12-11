@@ -112,6 +112,10 @@ try {
   const updated = page.locator(".event-card").filter({
     has: page.getByRole("heading", { name: "Updated Browser Event" }),
   });
+  assert.equal(
+    await updated.locator(".category-badge").textContent(),
+    "Theatre",
+  );
   await updated.getByRole("button", { name: "Manage" }).click();
   await page.getByRole("button", { name: "Delete event", exact: true }).click();
   await page

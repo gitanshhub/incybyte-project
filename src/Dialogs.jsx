@@ -361,11 +361,19 @@ export function ModalContent({ modal, setModal, api, signedIn, done }) {
             </label>
             <label>
               Category
-              <select name="category" defaultValue={e?.category || "Music"}>
+              <input
+                name="category"
+                list="event-categories"
+                defaultValue={e?.category || "Music"}
+                required
+                maxLength={160}
+              />
+              <datalist id="event-categories">
                 {categories.slice(1).map(([c]) => (
-                  <option key={c}>{c}</option>
+                  <option key={c} value={c} />
                 ))}
-              </select>
+                <option value="Theatre" />
+              </datalist>
             </label>
           </div>
           <label>
