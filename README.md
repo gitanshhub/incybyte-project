@@ -111,7 +111,7 @@ The API suite creates an isolated, temporary **file-backed** SQLite database per
 The browser suite uses Playwright with headless Chromium. It performs real registration/login, category/text search, booking/cancellation and administrator create/edit/add-seats/delete flows. It captures desktop and mobile screenshots and checks 390px layouts for horizontal overflow. It writes a test account and cancelled booking to the demo database, and deletes its temporary admin event. Run it against demo data, not a live deployment.
 
 Reports:
-- [API coverage report](docs/test-report.txt): 23 passing tests; 95.93% API line coverage, 82.17% branch coverage at the recorded run.
+- [API coverage report](docs/test-report.txt): 23 passing tests; 95.93% API line coverage, 82.31% branch coverage at the recorded run.
 - [Browser test report](docs/browser-report.txt): eight passing flow/check groups.
 - [Initial test-first attempt](docs/tdd-red.txt), [initial green run](docs/tdd-green.txt).
 - [Validation regression red run](docs/validation-red.txt), [green run](docs/validation-green.txt).

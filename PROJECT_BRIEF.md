@@ -59,7 +59,7 @@ The delivered application is named **Gather** and uses a green/cream visual them
 
 ## Delivered implementation and verification
 
-The repository contains the Express/SQLite API, React/Tailwind interface, demo data, administrator provisioning command, API integration tests, headless browser checks, screenshots and setup documentation. The recorded API run passed **23 tests**, with **95.93% line coverage** and **82.17% branch coverage**. Eight browser flow/check groups passed, covering registration, login, discovery/filtering, booking/cancellation, administrator actions, mobile overflow and runtime errors.
+The repository contains the Express/SQLite API, React/Tailwind interface, demo data, administrator provisioning command, API integration tests, headless browser checks, screenshots and setup documentation. The recorded API run passed **23 tests**, with **95.93% line coverage** and **82.31% branch coverage**. Eight browser flow/check groups passed, covering registration, login, discovery/filtering, booking/cancellation, administrator actions, mobile overflow and runtime errors.
 
 The initial test-first execution encountered missing dependencies; a later validation regression records a real failing assertion followed by its fix. The README documents this distinction. Events with booking history cannot be deleted, preserving booking records. This assessment app does not collect payments.
 
