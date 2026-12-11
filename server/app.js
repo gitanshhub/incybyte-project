@@ -212,7 +212,7 @@ export function createApp({ dbPath, secret, staticDir } = {}) {
         sql += ` AND date ${operator} ?`;
         params.push(
           new Date(
-            value.length === 10 && operator === "<="
+            /^\d{4}-\d{2}-\d{2}$/.test(value) && operator === "<="
               ? `${value}T23:59:59.999Z`
               : value,
           ).toISOString(),
