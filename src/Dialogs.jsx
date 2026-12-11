@@ -329,6 +329,7 @@ export function ModalContent({ modal, setModal, api, signedIn, done }) {
             const data = Object.fromEntries(new FormData(ev.target));
             data.price = Number(data.price);
             data.seats = Number(data.seats);
+            if (e) data.expectedSeats = e.seats;
             data.date = new Date(data.date).toISOString();
             run(async () => {
               await api(e ? `/events/${e.id}` : "/events", {

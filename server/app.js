@@ -250,9 +250,24 @@ export function createApp({ dbPath, secret, staticDir } = {}) {
   app.put("/api/events/:id", admin, (req, res) => {
     getEvent(req.params.id);
     const values = validateEvent(req.body || {});
-    db.prepare(
-      "UPDATE events SET code=?,name=?,venue=?,category=?,date=?,priceCents=?,seats=?,description=?,image=? WHERE id=?",
-    ).run(...values, Number(req.params.id));
+    const expectedSeats = req.body?.expectedSeats;
+    if (expectedSeats !== undefined && !integer(expectedSeats))
+      fail(400, "Expected seats must be a non-negative whole number.");
+    const result = db
+      .prepare(
+        "UPDATE events SET code=?,name=?,venue=?,category=?,date=?,priceCents=?,seats=?,description=?,image=? WHERE id=? AND (? IS NULL OR seats=?)",
+      )
+      .run(
+        ...values,
+        Number(req.params.id),
+        expectedSeats ?? null,
+        expectedSeats ?? null,
+      );
+    if (!result.changes)
+      fail(
+        409,
+        "Seats changed while you were editing. Close and reopen the event before saving.",
+      );
     res.json(eventJSON(getEvent(req.params.id)));
   });
   app.delete("/api/events/:id", admin, (req, res) => {

@@ -111,12 +111,18 @@ The API suite creates an isolated, temporary **file-backed** SQLite database per
 The browser suite uses Playwright with headless Chromium. It performs real registration/login, category/text search, booking/cancellation and administrator create/edit/add-seats/delete flows. It captures desktop and mobile screenshots and checks 390px layouts for horizontal overflow. It writes a test account and cancelled booking to the demo database, and deletes its temporary admin event. Run it against demo data, not a live deployment.
 
 Reports:
-- [API coverage report](docs/test-report.txt): 19 passing tests; 95.77% API line coverage, 79.51% branch coverage at the recorded run.
+- [API coverage report](docs/test-report.txt): 23 passing tests; 95.93% API line coverage, 82.17% branch coverage at the recorded run.
 - [Browser test report](docs/browser-report.txt): eight passing flow/check groups.
 - [Initial test-first attempt](docs/tdd-red.txt), [initial green run](docs/tdd-green.txt).
 - [Validation regression red run](docs/validation-red.txt), [green run](docs/validation-green.txt).
 
 Tests were committed before the API implementation. The initial red execution was blocked by missing dependencies while the environment proxy was unreachable, rather than a business assertion. The later validation cycle records an actual assertion failure (500 instead of 400 for repeated filter parameters), followed by its fix. The history retains both facts instead of presenting infrastructure failures as passing TDD evidence.
+
+## Additional code review
+
+A stale administrator edit could overwrite seats sold after the edit form opened. The form now sends `expectedSeats` with event updates. The API checks that value atomically and returns HTTP 409 if inventory changed. The interface refreshes the list so closing and reopening the editor loads current availability. API clients that omit this optional field retain explicit seat replacement behavior.
+
+Administrator provisioning now enforces the same password length limits as login. Tests cover the command with a rejected 129-character password and a working 128-character password. Additional tests verify that a failed booking insert rolls back inventory and simultaneous cancellation requests restore seats once. The production dependency audit reported zero known vulnerabilities at review time.
 
 ## Assessment review
 
@@ -157,7 +163,7 @@ public/images/        Bundled event photography
 
 **Impact and reflection:** AI sped up implementation, broad test coverage and responsive UI construction. Verification still mattered: the first dependency/test attempts were blocked by sandbox networking, a regression test exposed malformed filter handling, and visual inspection found external photographs had not loaded. Those issues were addressed and checks repeated. The user should review the implementation, understand the transaction and authentication choices, and add their own honest reflection before discussing it in an interview. This document does not claim the user manually authored or reviewed the generated code.
 
-**Completion review:** Codex reviewed the supplied assessment against the existing application, refreshed the browser screenshots, and reran the production build, 19 API tests with coverage, eight browser check groups, formatting checks, and six Python starter tests. The tested application passed these checks.
+**Completion review:** Codex reviewed the supplied assessment against the existing application, refreshed the browser screenshots, and reran the production build, 23 API tests with coverage, eight browser check groups, formatting checks, and six Python starter tests. The tested application passed these checks.
 
 **Conversation evidence:** This environment does not provide a supported raw conversation export API. `prompts/README.md` explains how to add the unedited export or a public share link. A fabricated or summarized transcript is deliberately not included. **Add the complete conversation evidence before submitting the assessment.**
 

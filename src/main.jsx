@@ -69,6 +69,7 @@ function App() {
     });
     const data = res.status === 204 ? null : await res.json();
     if (!res.ok) {
+      if (res.status === 409) setRefresh((value) => value + 1);
       if (res.status === 401 && session) {
         setSession(null);
         sessionStorage.removeItem("gather-session");

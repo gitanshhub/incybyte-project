@@ -1,6 +1,7 @@
 import { test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import request from "supertest";
+import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { createApp } from "../server/app.js";
@@ -361,4 +362,73 @@ test("stale administrator edits cannot restore tickets already booked", async ()
     .set(auth(admin))
     .send({ ...event, name: "Edited title", seats: 3, expectedSeats: 3 })
     .expect(200);
+});
+
+test("failed booking writes roll back inventory changes", async () => {
+  const e = (await create()).body;
+  db.exec(
+    "CREATE TRIGGER reject_booking BEFORE INSERT ON bookings BEGIN SELECT RAISE(ABORT, 'test booking write failure'); END;",
+  );
+  await request(app)
+    .post(`/api/events/${e.id}/book`)
+    .set(auth(user))
+    .send({ tickets: 2 })
+    .expect(500);
+  assert.equal(
+    db.prepare("SELECT seats FROM events WHERE id=?").get(e.id).seats,
+    5,
+  );
+  assert.equal(
+    db.prepare("SELECT COUNT(*) AS count FROM bookings").get().count,
+    0,
+  );
+  db.exec("DROP TRIGGER reject_booking");
+  await request(app)
+    .post(`/api/events/${e.id}/book`)
+    .set(auth(user))
+    .send({ tickets: 2 })
+    .expect(201);
+});
+
+test("simultaneous cancellations restore inventory exactly once", async () => {
+  const e = (await create()).body;
+  const booking = await request(app)
+    .post(`/api/events/${e.id}/book`)
+    .set(auth(user))
+    .send({ tickets: 2 });
+  const responses = await Promise.all(
+    [1, 2].map(() =>
+      request(app)
+        .post(`/api/bookings/${booking.body.id}/cancel`)
+        .set(auth(user)),
+    ),
+  );
+  assert.deepEqual(responses.map((r) => r.status).sort(), [200, 400]);
+  assert.equal(
+    db.prepare("SELECT seats FROM events WHERE id=?").get(e.id).seats,
+    5,
+  );
+});
+
+test("administrator setup only accepts passwords supported by login", async () => {
+  for (const [length, status] of [
+    [129, 1],
+    [128, 0],
+  ]) {
+    const result = spawnSync(process.execPath, ["server/create-admin.js"], {
+      env: {
+        ...process.env,
+        DATABASE_PATH: `${dir}/test.db`,
+        ADMIN_EMAIL: "cli@test.com",
+        ADMIN_NAME: "CLI Admin",
+        ADMIN_PASSWORD: "a".repeat(length),
+      },
+    });
+    assert.equal(result.status, status);
+  }
+  const response = await request(app)
+    .post("/api/auth/login")
+    .send({ email: "cli@test.com", password: "a".repeat(128) });
+  assert.equal(response.status, 200);
+  assert.equal(response.body.user.role, "admin");
 });
