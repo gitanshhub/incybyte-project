@@ -1,0 +1,22 @@
+
+> gather-event-booking@1.0.0 test:browser
+> node tests/browser.mjs
+
+PASS Demo login and protected event discovery
+PASS Category and text filtering
+PASS Two-ticket booking and owner cancellation
+PASS Registration creates a working authenticated account
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.fill: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('Category', { exact: true })[22m
+
+    at /workspace/incybyte-project/tests/browser.mjs:92:54 {
+  log: [ "  - waiting for getByLabel('Category', { exact: true })" ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3

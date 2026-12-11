@@ -8,6 +8,7 @@ const browser = await chromium.launch({
   args: ["--no-sandbox"],
 });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1100 } });
+page.setDefaultTimeout(15000);
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 const results = [];
@@ -88,6 +89,7 @@ try {
     .fill("Browser Test Event");
   await page.getByLabel("Unique event code").fill(`BROWSER-${Date.now()}`);
   await page.getByLabel("Venue", { exact: true }).fill("Test Hall");
+  await page.getByLabel("Category", { exact: true }).fill("Theatre");
   await page
     .getByLabel("Date and time (your local time)")
     .fill("2099-06-01T19:00");
@@ -98,6 +100,7 @@ try {
   const card = page
     .locator(".event-card")
     .filter({ has: page.getByRole("heading", { name: "Browser Test Event" }) });
+  assert.equal(await card.locator(".category-badge").textContent(), "Theatre");
   await card.getByRole("button", { name: "Manage" }).click();
   await page.getByLabel("Additional seats").fill("5");
   await page.getByRole("button", { name: "Add seats", exact: true }).click();
