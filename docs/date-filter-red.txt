@@ -1,0 +1,82 @@
+
+> gather-event-booking@1.0.0 test
+> node --test tests/*.test.js
+
+✔ registration, login and protected routes (401.641778ms)
+✔ admin permissions and unique codes on create and update (131.291052ms)
+✔ search filters upcoming events by text, category, date and price (114.656016ms)
+✔ booking records snapshot price and atomically decrements seats (108.659511ms)
+✔ reject invalid ticket count 0 without changing inventory (110.352912ms)
+✔ reject invalid ticket count -1 without changing inventory (101.735586ms)
+✔ reject invalid ticket count 1.5 without changing inventory (99.151647ms)
+✔ reject invalid ticket count 6 without changing inventory (114.661443ms)
+✔ reject invalid ticket count 2 without changing inventory (103.353279ms)
+✔ reject invalid ticket count null without changing inventory (108.940145ms)
+✔ cannot book past events or oversell concurrent requests (106.959587ms)
+✔ only owner cancels once before start and seats are restored (103.204006ms)
+✔ cancellation after start is refused (114.308275ms)
+✔ admin adds seats and deletion preserves booking records (114.291066ms)
+✔ malformed filter arrays receive a clear validation error (103.992326ms)
+✔ invalid event inputs and seat additions preserve the event (114.792799ms)
+✔ bookings are private and survive reopening the database (99.503998ms)
+✔ price filters respect exact bounds between cents (125.267274ms)
+✔ registration cannot grant administrator privileges (187.115231ms)
+✔ stale administrator edits cannot restore tickets already booked (104.975057ms)
+Error: test booking write failure
+    at file:///workspace/incybyte-project/server/app.js:323:10
+    at transaction (file:///workspace/incybyte-project/server/app.js:298:22)
+    at file:///workspace/incybyte-project/server/app.js:310:15
+    at Layer.handleRequest (/workspace/incybyte-project/node_modules/router/lib/layer.js:169:33)
+    at next (/workspace/incybyte-project/node_modules/router/lib/route.js:163:13)
+    at Route.dispatch (/workspace/incybyte-project/node_modules/router/lib/route.js:123:3)
+    at handle (/workspace/incybyte-project/node_modules/router/index.js:449:11)
+    at Layer.handleRequest (/workspace/incybyte-project/node_modules/router/lib/layer.js:169:33)
+    at /workspace/incybyte-project/node_modules/router/index.js:309:15
+    at param (/workspace/incybyte-project/node_modules/router/index.js:637:14) {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 1811,
+  errstr: 'constraint failed'
+}
+✔ failed booking writes roll back inventory changes (101.214353ms)
+✔ simultaneous cancellations restore inventory exactly once (107.985192ms)
+✔ administrator setup only accepts passwords supported by login (816.691086ms)
+RangeError: Invalid time value
+    at Date.toISOString (<anonymous>)
+    at list (file:///workspace/incybyte-project/server/app.js:218:13)
+    at Layer.handleRequest (/workspace/incybyte-project/node_modules/router/lib/layer.js:169:33)
+    at next (/workspace/incybyte-project/node_modules/router/lib/route.js:163:13)
+    at Route.dispatch (/workspace/incybyte-project/node_modules/router/lib/route.js:123:3)
+    at handle (/workspace/incybyte-project/node_modules/router/index.js:449:11)
+    at Layer.handleRequest (/workspace/incybyte-project/node_modules/router/lib/layer.js:169:33)
+    at /workspace/incybyte-project/node_modules/router/index.js:309:15
+    at processParams (/workspace/incybyte-project/node_modules/router/index.js:619:12)
+    at next (/workspace/incybyte-project/node_modules/router/index.js:305:5)
+✖ valid non-ISO date filters return results without a server error (99.999686ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 23
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4091.514792
+
+✖ failing tests:
+
+test at tests/api.test.js:436:1
+✖ valid non-ISO date filters return results without a server error (99.999686ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  500 !== 200
+  
+      at TestContext.<anonymous> (file:///workspace/incybyte-project/tests/api.test.js:442:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

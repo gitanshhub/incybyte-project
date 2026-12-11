@@ -432,3 +432,13 @@ test("administrator setup only accepts passwords supported by login", async () =
   assert.equal(response.status, 200);
   assert.equal(response.body.user.role, "admin");
 });
+
+test("valid non-ISO date filters return results without a server error", async () => {
+  await create();
+  const response = await request(app)
+    .get("/api/events/search")
+    .query({ to: "02/01/2099" })
+    .set(auth(user));
+  assert.equal(response.status, 200);
+  assert.equal(response.body.length, 1);
+});
