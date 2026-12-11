@@ -111,7 +111,7 @@ The API suite creates an isolated, temporary **file-backed** SQLite database per
 The browser suite uses Playwright with headless Chromium. It performs real registration/login, category/text search, booking/cancellation and administrator create/edit/add-seats/delete flows. It captures desktop and mobile screenshots and checks 390px layouts for horizontal overflow. It writes a test account and cancelled booking to the demo database, and deletes its temporary admin event. Run it against demo data, not a live deployment.
 
 Reports:
-- [API coverage report](docs/test-report.txt): 24 passing tests; 95.93% API line coverage, 82.31% branch coverage at the recorded run.
+- [API coverage report](docs/test-report.txt): 24 passing tests; 95.93% API line coverage, 82.44% branch coverage at the recorded run.
 - [Browser test report](docs/browser-report.txt): eight passing flow/check groups.
 - [Initial test-first attempt](docs/tdd-red.txt), [initial green run](docs/tdd-green.txt).
 - [Validation regression red run](docs/validation-red.txt), [green run](docs/validation-green.txt).
@@ -123,6 +123,8 @@ Tests were committed before the API implementation. The initial red execution wa
 A stale administrator edit could overwrite seats sold after the edit form opened. The form now sends `expectedSeats` with event updates. The API checks that value atomically and returns HTTP 409 if inventory changed. The interface refreshes the list so closing and reopening the editor loads current availability. API clients that omit this optional field retain explicit seat replacement behavior.
 
 Administrator provisioning now enforces the same password length limits as login. Tests cover the command with a rejected 129-character password and a working 128-character password. Additional tests verify that a failed booking insert rolls back inventory and simultaneous cancellation requests restore seats once. The production dependency audit reported zero known vulnerabilities at review time.
+
+See [the requirement-by-requirement audit](docs/assessment-audit.md) for implementation evidence, defects fixed, TDD history and verification limits.
 
 ## Assessment review
 
