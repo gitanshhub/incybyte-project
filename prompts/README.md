@@ -9,6 +9,8 @@ Before submission:
 4. Only redact credentials, personal information and local file paths as the assignment permits.
 5. Commit the evidence, then regenerate and verify the Git bundle.
 
-[Verbatim bug-review excerpts](bug-review-excerpts.md) and [the visible conversation excerpt](visible-conversation-excerpt.txt) preserve selected conversation material. [User-provided conversation notes](user-provided-conversation-notes.txt) preserve the supplied attachment as-is. These files are partial evidence. The complete raw conversation exports or public share links from every AI session remain required before assessment submission.
+The generated code, reports, screenshots and AI disclosure are present. This directory includes user-provided notes and a visible transcript copied from conversation text pasted into the current chat. These are useful records, but they are not official platform exports and may omit turns or attachments.
+
+[Verbatim bug-review excerpts](bug-review-excerpts.md), [visible conversation excerpt](visible-conversation-excerpt.txt), and [visible conversation transcript](visible-conversation-transcript.md) preserve selected conversation material. [User-provided conversation notes](user-provided-conversation-notes.txt) preserve the supplied attachment as-is. These files are partial evidence. The complete raw conversation exports or public share links from every AI session remain required before assessment submission.
 
 The export or share links must be supplied by the user because this environment does not expose a complete conversation-export capability.
