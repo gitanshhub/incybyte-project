@@ -1,0 +1,21 @@
+Conversation excerpt (user-provided paste)
+Source: text pasted into this Codex conversation on 2026-12-13. This file preserves the supplied text below; it is not an export of the complete conversation and includes only selected turns.
+
+User:
+Make it your goal to find and fix the bugs in codebase and the project is adheres the tdd kata
+125
+
+Assistant:
+The deeper review found two more bugs, so my earlier confidence was too strong.
+- Inventory bug — saving an outdated admin form could restore seats already booked. The app now rejects that save and refreshes availability.
+- Admin login bug — setup accepted passwords that login rejected. Both now enforce the same limits.
+I also added tests for failed booking writes and simultaneous cancellations.
+
+Verification passed—23 API tests, eight browser checks, six Python tests, build, and formatting. Production dependencies reported zero known vulnerabilities.
+
+The fixes and updated reports are pushed to GitHub, latest commit 5d40761. View project
+
+The project is compact, but it implements the assessment’s full application workflow. These checks provide stronger evidence of correctness; they cannot guarantee that every possible bug is eliminated. Original AI conversation evidence remains required for submission.
+
+User:
+Make it your goal to find and fix the bugs in codebase and the project is adheres the tdd kata

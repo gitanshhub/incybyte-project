@@ -128,7 +128,14 @@ for (const [capacity, tickets] of [
         tickets,
       );
       db.prepare("UPDATE users SET role='admin'").run();
-      db.prepare("UPDATE events SET seats=999999 WHERE id=1").run();
+      const confirmed = db
+        .prepare(
+          "SELECT COALESCE(SUM(tickets),0) AS tickets FROM bookings WHERE eventId=1 AND status='confirmed'",
+        )
+        .get().tickets;
+      db.prepare("UPDATE events SET seats=? WHERE id=1").run(
+        999999 - confirmed,
+      );
       const additions = await Promise.all(
         Array.from({ length: 20 }, (_, i) =>
           fetch(`${urls[i % 2]}/api/events/1/add-seats`, {
@@ -142,7 +149,7 @@ for (const [capacity, tickets] of [
       assert.equal(additions.filter((r) => r.status === 400).length, 19);
       assert.equal(
         db.prepare("SELECT seats FROM events WHERE id=1").get().seats,
-        1000000,
+        1000000 - confirmed,
       );
       const registrations = await Promise.all(
         urls.map((url) =>

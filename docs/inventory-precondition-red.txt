@@ -1,0 +1,10 @@
+Red step: require every event edit to include the inventory value it observed.
+
+Command:
+node --test --test-name-pattern="stale administrator edits" tests/api.test.js
+
+Observed before the server change:
+✖ stale administrator edits cannot restore tickets already booked
+AssertionError: Expected values to be strictly equal: 200 !== 400
+
+The new regression asserted that an edit without `expectedSeats` must be rejected. The existing API accepted it with HTTP 200, demonstrating that API clients could bypass stale-inventory protection.

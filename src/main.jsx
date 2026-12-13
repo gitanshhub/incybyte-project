@@ -59,15 +59,37 @@ function App() {
     [sort, setSort] = useState("date"),
     [refresh, setRefresh] = useState(0);
   async function api(url, options = {}) {
-    const res = await fetch("/api" + url, {
-      ...options,
-      headers: {
-        "Content-Type": "application/json",
-        ...(session ? { Authorization: `Bearer ${session.token}` } : {}),
-        ...options.headers,
-      },
-    });
-    const data = res.status === 204 ? null : await res.json();
+    let res;
+    try {
+      res = await fetch("/api" + url, {
+        ...options,
+        signal: options.signal || AbortSignal.timeout(15000),
+        headers: {
+          "Content-Type": "application/json",
+          ...(session ? { Authorization: `Bearer ${session.token}` } : {}),
+          ...options.headers,
+        },
+      });
+    } catch (error) {
+      if (error.name === "TimeoutError")
+        throw new Error(
+          "The server took too long to respond. Please try again.",
+        );
+      if (error.name === "AbortError") throw error;
+      throw new Error(
+        "Network connection failed. Check your connection and retry.",
+      );
+    }
+    let data = null;
+    if (res.status !== 204) {
+      try {
+        data = await res.json();
+      } catch {
+        throw new Error(
+          "The server returned an unreadable response. Please try again.",
+        );
+      }
+    }
     if (!res.ok) {
       if (res.status === 409) setRefresh((value) => value + 1);
       if (res.status === 401 && session) {
