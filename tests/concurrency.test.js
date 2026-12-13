@@ -109,6 +109,68 @@ for (const [capacity, tickets] of [
         .get();
       assert.equal(bookings.count, capacity / tickets);
       assert.equal(bookings.tickets, capacity);
+      const headers = {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      };
+      const bookingId = db.prepare("SELECT id FROM bookings LIMIT 1").get().id;
+      const cancellations = await Promise.all(
+        urls.map((url) =>
+          fetch(`${url}/api/bookings/${bookingId}/cancel`, {
+            method: "POST",
+            headers,
+          }),
+        ),
+      );
+      assert.deepEqual(cancellations.map((r) => r.status).sort(), [200, 400]);
+      assert.equal(
+        db.prepare("SELECT seats FROM events WHERE id=1").get().seats,
+        tickets,
+      );
+      db.prepare("UPDATE users SET role='admin'").run();
+      db.prepare("UPDATE events SET seats=999999 WHERE id=1").run();
+      const additions = await Promise.all(
+        Array.from({ length: 20 }, (_, i) =>
+          fetch(`${urls[i % 2]}/api/events/1/add-seats`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ seats: 1 }),
+          }),
+        ),
+      );
+      assert.equal(additions.filter((r) => r.status === 200).length, 1);
+      assert.equal(additions.filter((r) => r.status === 400).length, 19);
+      assert.equal(
+        db.prepare("SELECT seats FROM events WHERE id=1").get().seats,
+        1000000,
+      );
+      const registrations = await Promise.all(
+        urls.map((url) =>
+          fetch(`${url}/api/auth/register`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({
+              name: "Duplicate",
+              email: "duplicate@test.local",
+              password: "ConcurrentTest123!",
+            }),
+          }),
+        ),
+      );
+      assert.deepEqual(registrations.map((r) => r.status).sort(), [201, 409]);
+      assert.equal(
+        db
+          .prepare(
+            "SELECT COUNT(*) AS count FROM users WHERE email='duplicate@test.local'",
+          )
+          .get().count,
+        1,
+      );
+      assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
+      assert.equal(
+        db.prepare("PRAGMA integrity_check").get().integrity_check,
+        "ok",
+      );
     },
   );
 }
