@@ -49,12 +49,14 @@ The database and local secret persist across restarts and are excluded from Git.
 
 ## Features and behavior
 
-- Registration, scrypt password hashing, 12-hour JWT sessions, server-enforced administrator permissions, and basic login throttling.
+- Registration, scrypt password hashing, 12-hour JWT sessions, server-enforced administrator permissions, and basic login throttling. JSON bodies are capped at 32 KB; malformed and oversized bodies receive safe 4xx responses. Responses set content, framing, referrer and permissions security headers.
 - Event search by name, venue or category; category, date-range and price-range filters; soonest/lowest-price sorting.
 - Admin event creation, editing, deletion and seat additions. Codes are trimmed, normalized to uppercase and enforced unique by SQLite.
+- Admin seat changes include confirmed reservations in the one-million-ticket ceiling, leaving enough inventory headroom for valid cancellations.
 - Booking quantities must be positive integers within available inventory. Past events and sold-out events cannot be booked.
-- `BEGIN IMMEDIATE` transactions wrap inventory updates and booking/cancellation writes. Concurrent requests cannot oversell seats or cancel the same booking twice.
+- `BEGIN IMMEDIATE` transactions wrap inventory updates and booking/cancellation writes. Concurrent requests cannot oversell seats or cancel the same booking twice. Booking requests accept an `Idempotency-Key`, allowing a retry after a lost response to return the original booking.
 - Bookings retain the owner, event reference, ticket count, booking date, price snapshot and status. Only the owner can cancel, and only before the event starts.
+- SQLite triggers enforce the API’s upper bounds and integer requirements for event inventory/prices and booking ticket totals, including when an existing database is opened.
 - Cancellation returns seats to inventory. Events with any booking history cannot be deleted, preserving the required records; admins receive a clear conflict error.
 - Responsive interface with loading/error/empty states, labeled forms, keyboard-operable dialogs and focus restoration. Local event photography avoids external-image loading delays.
 
@@ -72,7 +74,7 @@ Send `Authorization: Bearer <token>` on all event and booking endpoints. JSON er
 | POST | /api/events | Admin; create event |
 | PUT | /api/events/:id | Admin; replace event details |
 | DELETE | /api/events/:id | Admin; 204 or 409 when booking history exists |
-| POST | /api/events/:id/book | Signed in; `{tickets:2}` |
+| POST | /api/events/:id/book | Signed in; `{tickets:2}`; optional `Idempotency-Key` header for safe retries |
 | POST | /api/events/:id/add-seats | Admin; `{seats:50}` |
 | GET | /api/bookings/me | Only the signed-in user’s bookings |
 | POST | /api/bookings/:id/cancel | Owner only; once, before start |
@@ -106,13 +108,13 @@ npm run test:browser
 npm run format:check
 ```
 
-The API suite creates an isolated, temporary **file-backed** SQLite database per test. It tests real HTTP handlers, authentication, administrator authorization, validation, unique codes, search, overselling, pricing snapshots, cancellation, privacy, and persistence after reopening the database.
+The API suite creates an isolated, temporary **file-backed** SQLite database per test. It tests real HTTP handlers, authentication, administrator authorization, validation, unique codes, search, overselling, pricing snapshots, cancellation, privacy, idempotent retries, malformed/oversized bodies, and persistence after reopening the database.
 
 The browser suite uses Playwright with headless Chromium. It performs real registration/login, category/text search, booking/cancellation and administrator create/edit/add-seats/delete flows. It captures desktop and mobile screenshots and checks 390px layouts for horizontal overflow. It writes a test account and cancelled booking to the demo database, and deletes its temporary admin event. Run it against demo data, not a live deployment.
 
 Reports:
-- [API coverage report](docs/test-report.txt): 30 passing tests; 95.56% API line coverage, 81.95% branch coverage at the recorded run.
-- [Browser test report](docs/browser-report.txt): eight passing flow/check groups.
+- Current API test run: 35 tests passed; coverage is 96.23% line, 84.56% branch, and 91.43% function. `docs/test-report.txt` remains an older snapshot.
+- [Browser test report](docs/browser-report.txt): eight passing flow/check groups, including lost-response booking retry and reuse of the same idempotency key.
 - [Initial test-first attempt](docs/tdd-red.txt), [initial green run](docs/tdd-green.txt).
 - [Validation regression red run](docs/validation-red.txt), [green run](docs/validation-green.txt).
 
@@ -120,7 +122,7 @@ Tests were committed before the API implementation. The initial red execution wa
 
 ## Additional code review
 
-A stale administrator edit could overwrite seats sold after the edit form opened. The form now sends `expectedSeats` with event updates. The API checks that value atomically and returns HTTP 409 if inventory changed. The interface refreshes the list so closing and reopening the editor loads current availability. API clients that omit this optional field retain explicit seat replacement behavior.
+A stale administrator edit could overwrite seats sold after the edit form opened. The form sends `expectedSeats` with event updates, and the API now requires and checks it atomically. It returns HTTP 409 if inventory changed. The interface refreshes the list so closing and reopening the editor loads current availability.
 
 Administrator provisioning now enforces the same password length limits as login. Tests cover the command with a rejected 129-character password and a working 128-character password. Additional tests verify that a failed booking insert rolls back inventory and simultaneous cancellation requests restore seats once. The production dependency audit reported zero known vulnerabilities at review time.
 
@@ -175,11 +177,11 @@ public/images/        Bundled event photography
 
 **Tool used:** OpenAI Codex in this ChatGPT conversation.
 
-**How it was used:** Codex read the supplied assessment screenshots, created the fresh repository, wrote tests before the API implementation, built the Express/SQLite backend and React frontend, generated the demo fixtures, debugged validation and network issues, ran automated browser checks, captured screenshots, and wrote this documentation. AI-assisted commits carry an `OpenAI Codex` co-author trailer. No source code was copied from another repository.
+**How it was used:** Codex assisted with the Express/SQLite backend, React frontend, validation, tests, browser checks, screenshots and documentation. The linked public repository currently has 26 commits, each carrying a `Co-authored-by` trailer, from Dec 10 to Dec 13, 2026. This working folder has no `.git` metadata, and its latest changes have not been synced to that remote. No source code was copied from another repository.
 
 **Impact and reflection:** AI sped up implementation, broad test coverage and responsive UI construction. Verification still mattered: the first dependency/test attempts were blocked by sandbox networking, a regression test exposed malformed filter handling, and visual inspection found external photographs had not loaded. Those issues were addressed and checks repeated. The user should review the implementation, understand the transaction and authentication choices, and add their own honest reflection before discussing it in an interview. This document does not claim the user manually authored or reviewed the generated code.
 
-**Completion review:** Codex reviewed the supplied assessment against the existing application, refreshed the browser screenshots, and reran the production build, 30 API tests with coverage, eight browser check groups, formatting checks, and six Python starter tests. The tested application passed these checks.
+**Completion review:** The recorded assessment review included browser checks and Python starter tests. In this checkout, the latest verified runs are 35 API and concurrency tests, eight browser check groups, a production build, formatting checks, and API coverage. See the reports and audit for their dates and limitations.
 
 **Conversation evidence:** This environment does not provide a supported raw conversation export API. `prompts/README.md` explains how to add the unedited export or a public share link. A fabricated or summarized transcript is deliberately not included. **Add the complete conversation evidence before submitting the assessment.**
 
@@ -191,7 +193,7 @@ Fonts and small avatar images use Google Fonts and Pravatar with CSS/font fallba
 
 ## Submit
 
-The project has a fresh Git history with AI co-authorship. After adding your complete conversation export/share link and any personal README edits:
+The public repository is [gitanshhub/incybyte-project](https://github.com/gitanshhub/incybyte-project). Its current 26-commit history and AI co-author trailers were verified on Dec 13, 2026. This workspace copy has no `.git` directory, and the code/doc changes made here are not on the remote yet. The assessment receipt date is still needed to check whether the first commit followed receipt. After syncing these changes into the original repository and adding the complete conversation export/share link:
 
 ```bash
 git add prompts README.md
@@ -200,4 +202,4 @@ git bundle create your-full-name.bundle --all
 git bundle verify your-full-name.bundle
 ```
 
-Upload the verified bundle using the assessment’s upload link, or push the repository to a public GitHub repository you own. A prepared bundle delivered with this build is a working snapshot; regenerate it after adding the required conversation evidence. The source is published at https://github.com/gitanshhub/incybyte-project at the user’s request. No public application deployment has been performed.
+Upload a verified bundle using the assessment’s upload link, or submit the verified public repository. Regenerate the bundle after adding the required conversation evidence. No public application deployment has been performed.

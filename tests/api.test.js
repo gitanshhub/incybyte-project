@@ -47,7 +47,14 @@ afterEach(() => {
   rmSync(dir, { recursive: true, force: true });
 });
 test("registration, login and protected routes", async () => {
-  assert.equal((await request(app).get("/api/events")).status, 401);
+  const protectedResponse = await request(app).get("/api/events");
+  assert.equal(protectedResponse.status, 401);
+  assert.equal(protectedResponse.headers["x-content-type-options"], "nosniff");
+  assert.equal(protectedResponse.headers["x-frame-options"], "DENY");
+  assert.match(
+    protectedResponse.headers["content-security-policy"],
+    /default-src 'self'/,
+  );
   assert.equal(
     (
       await request(app)
@@ -73,6 +80,72 @@ test("registration, login and protected routes", async () => {
     409,
   );
 });
+test("malformed and oversized JSON receive safe client errors", async () => {
+  const malformed = await request(app)
+    .post("/api/auth/login")
+    .set("Content-Type", "application/json")
+    .send("{broken");
+  assert.equal(malformed.status, 400);
+  assert.equal(malformed.body.error, "Invalid JSON body.");
+  const oversized = await request(app)
+    .post("/api/auth/register")
+    .set("Content-Type", "application/json")
+    .send(JSON.stringify({ name: "x".repeat(40000) }));
+  assert.equal(oversized.status, 413);
+  assert.equal(oversized.body.error, "Request body is too large.");
+});
+test("SQLite rejects out-of-range inventory, prices, and ticket values", async () => {
+  const insertEvent = db.prepare(
+    "INSERT INTO events(code,name,venue,category,date,priceCents,seats) VALUES(?,?,?,?,?,?,?)",
+  );
+  for (const [code, price, seats] of [
+    ["TOO-MANY-SEATS", 100, 1000001],
+    ["TOO-EXPENSIVE", 100000001, 1],
+    ["FRACTIONAL-SEATS", 100, 1.5],
+  ]) {
+    assert.throws(() =>
+      insertEvent.run(
+        code,
+        "Event",
+        "Hall",
+        "Music",
+        "2099-01-20T18:00:00.000Z",
+        price,
+        seats,
+      ),
+    );
+  }
+  const eventId = insertEvent.run(
+    "VALID-DIRECT",
+    "Event",
+    "Hall",
+    "Music",
+    "2099-01-20T18:00:00.000Z",
+    100,
+    5,
+  ).lastInsertRowid;
+  const userId = db
+    .prepare("SELECT id FROM users WHERE email=?")
+    .get("user@test.com").id;
+  const insertBooking = db.prepare(
+    "INSERT INTO bookings(userId,eventId,tickets,totalCents,createdAt) VALUES(?,?,?,?,?)",
+  );
+  assert.throws(() =>
+    insertBooking.run(userId, eventId, 1.5, 100, new Date().toISOString()),
+  );
+  assert.throws(() =>
+    insertBooking.run(userId, eventId, 1, -1, new Date().toISOString()),
+  );
+  assert.throws(() =>
+    insertBooking.run(
+      userId,
+      eventId,
+      1,
+      100000000000001,
+      new Date().toISOString(),
+    ),
+  );
+});
 test("admin permissions and unique codes on create and update", async () => {
   assert.equal(
     (await request(app).post("/api/events").set(auth(user)).send(event)).status,
@@ -86,7 +159,7 @@ test("admin permissions and unique codes on create and update", async () => {
       await request(app)
         .put(`/api/events/${b.body.id}`)
         .set(auth(admin))
-        .send(event)
+        .send({ ...event, expectedSeats: b.body.seats })
     ).status,
     409,
   );
@@ -121,11 +194,39 @@ test("booking records snapshot price and atomically decrements seats", async () 
   await request(app)
     .put(`/api/events/${e.id}`)
     .set(auth(admin))
-    .send({ ...event, price: 99, seats: 3 });
+    .send({ ...event, price: 99, seats: 3, expectedSeats: 3 });
   const bookings = await request(app).get("/api/bookings/me").set(auth(user));
   assert.equal(bookings.body[0].totalPrice, 50);
   assert.equal(bookings.body[0].status, "confirmed");
   assert.ok(bookings.body[0].createdAt);
+});
+test("booking idempotency replays success and rejects key reuse with different input", async () => {
+  const e = (await create()).body;
+  const key = "booking-retry-key-0001";
+  const send = (eventId, tickets) =>
+    request(app)
+      .post(`/api/events/${eventId}/book`)
+      .set(auth(user))
+      .set("Idempotency-Key", key)
+      .send({ tickets });
+  const first = await send(e.id, 2).expect(201);
+  const retry = await send(e.id, 2).expect(201);
+  assert.equal(retry.body.id, first.body.id);
+  assert.equal(
+    db.prepare("SELECT seats FROM events WHERE id=?").get(e.id).seats,
+    3,
+  );
+  assert.equal(
+    db.prepare("SELECT COUNT(*) AS count FROM bookings").get().count,
+    1,
+  );
+  await send(e.id, 1).expect(409);
+  await request(app)
+    .post(`/api/events/${e.id}/book`)
+    .set(auth(user))
+    .set("Idempotency-Key", "short")
+    .send({ tickets: 1 })
+    .expect(400);
 });
 for (const tickets of [0, -1, 1.5, 6, "2", null])
   test(`reject invalid ticket count ${tickets} without changing inventory`, async () => {
@@ -238,6 +339,42 @@ test("admin adds seats and deletion preserves booking records", async () => {
     204,
   );
 });
+test("administrator seat additions preserve room for confirmed-ticket cancellations", async () => {
+  const e = (await create({ seats: 4 })).body;
+  await request(app)
+    .post(`/api/events/${e.id}/book`)
+    .set(auth(user))
+    .send({ tickets: 2 })
+    .expect(201);
+  const overLimitEdit = await request(app)
+    .put(`/api/events/${e.id}`)
+    .set(auth(admin))
+    .send({ ...event, seats: 999999, expectedSeats: 2 });
+  assert.equal(overLimitEdit.status, 409);
+  const result = await request(app)
+    .post(`/api/events/${e.id}/add-seats`)
+    .set(auth(admin))
+    .send({ seats: 999997 });
+  assert.equal(result.status, 400);
+  assert.equal(
+    db.prepare("SELECT seats FROM events WHERE id=?").get(e.id).seats,
+    2,
+  );
+  const resultAtLimit = await request(app)
+    .post(`/api/events/${e.id}/add-seats`)
+    .set(auth(admin))
+    .send({ seats: 999996 });
+  assert.equal(resultAtLimit.status, 200);
+  const booking = db.prepare("SELECT id FROM bookings").get();
+  const cancelled = await request(app)
+    .post(`/api/bookings/${booking.id}/cancel`)
+    .set(auth(user));
+  assert.equal(cancelled.status, 200);
+  assert.equal(
+    db.prepare("SELECT seats FROM events WHERE id=?").get(e.id).seats,
+    1000000,
+  );
+});
 test("malformed filter arrays receive a clear validation error", async () => {
   for (const query of [
     "category=Music&category=Sports",
@@ -343,6 +480,11 @@ test("registration cannot grant administrator privileges", async () => {
 
 test("stale administrator edits cannot restore tickets already booked", async () => {
   const e = (await create()).body;
+  const missingPrecondition = await request(app)
+    .put(`/api/events/${e.id}`)
+    .set(auth(admin))
+    .send({ ...event, name: "Unsafe update" });
+  assert.equal(missingPrecondition.status, 400);
   await request(app)
     .post(`/api/events/${e.id}/book`)
     .set(auth(user))
@@ -480,5 +622,15 @@ test("timezone offsets normalize to the same UTC event instant", async () => {
     const response = await create({ code: `ZONE-${index}`, date });
     assert.equal(response.status, 201);
     assert.equal(response.body.date, "2099-01-20T18:00:00.000Z");
+  }
+});
+test("event timestamps require an explicit timezone and unambiguous ISO format", async () => {
+  for (const date of [
+    "2099-01-20",
+    "01/20/2099 18:00",
+    "2099-02-30T10:00:00Z",
+    "2099-02-29T10:00:00+05:30",
+  ]) {
+    assert.equal((await create({ date })).status, 400);
   }
 });

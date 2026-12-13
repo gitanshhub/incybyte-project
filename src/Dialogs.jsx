@@ -80,6 +80,7 @@ export function ModalContent({ modal, setModal, api, signedIn, done }) {
     [tickets, setTickets] = useState(1),
     [addSeats, setAddSeats] = useState(10),
     [confirmDelete, setConfirmDelete] = useState(false);
+  const bookingKey = React.useRef(crypto.randomUUID());
   const e = modal.event;
   async function run(action) {
     setBusy(true);
@@ -227,6 +228,7 @@ export function ModalContent({ modal, setModal, api, signedIn, done }) {
             run(async () => {
               await api(`/events/${e.id}/book`, {
                 method: "POST",
+                headers: { "Idempotency-Key": bookingKey.current },
                 body: JSON.stringify({ tickets: Number(tickets) }),
               });
               done("You’re going! Your tickets are in My bookings.");

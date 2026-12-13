@@ -42,8 +42,26 @@ try {
   check("Category and text filtering");
   await page.getByRole("button", { name: "Get tickets" }).first().click();
   await page.getByRole("spinbutton", { name: "Number of tickets" }).fill("2");
+  const bookingKeys = [];
+  let dropFirstBookingResponse = true;
+  await page.route("**/api/events/*/book", async (route) => {
+    bookingKeys.push(route.request().headers()["idempotency-key"]);
+    if (dropFirstBookingResponse) {
+      dropFirstBookingResponse = false;
+      await route.fetch();
+      await route.abort();
+      return;
+    }
+    await route.continue();
+  });
+  await page.getByRole("button", { name: "Confirm booking" }).click();
+  await page.getByRole("alert").waitFor();
   await page.getByRole("button", { name: "Confirm booking" }).click();
   await page.getByRole("status").waitFor();
+  assert.equal(bookingKeys.length, 2);
+  assert.ok(bookingKeys[0]);
+  assert.equal(bookingKeys[1], bookingKeys[0]);
+  await page.unroute("**/api/events/*/book");
   await page.getByRole("button", { name: "My bookings", exact: true }).click();
   await page
     .getByRole("button", { name: "Cancel booking", exact: true })
@@ -59,7 +77,7 @@ try {
     .click();
   await page.getByRole("button", { name: "Yes, cancel booking" }).click();
   await page.locator(".status.cancelled").first().waitFor();
-  check("Two-ticket booking and owner cancellation");
+  check("Lost booking response retries once and cancellation returns seats");
   await page.getByRole("button", { name: "Sign out" }).click();
   await page.getByRole("button", { name: "Get started" }).click();
   await page.getByLabel("Your name").fill("Browser Tester");

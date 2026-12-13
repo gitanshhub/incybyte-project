@@ -1,0 +1,12 @@
+Green step: reject missing inventory preconditions and keep stale-value conflict protection.
+
+Command:
+node --test --test-name-pattern="stale administrator edits" tests/api.test.js
+
+Observed after the server change:
+✔ stale administrator edits cannot restore tickets already booked
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+
+The subsequent full suite passed all 35 API and cross-process tests. The production build and formatting check also passed.

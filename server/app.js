@@ -37,12 +37,24 @@ export function createApp({ dbPath, secret, staticDir } = {}) {
   db.exec(`PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;
  CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY,name TEXT NOT NULL,email TEXT NOT NULL UNIQUE,password TEXT NOT NULL,role TEXT NOT NULL DEFAULT 'user');
  CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY,code TEXT NOT NULL UNIQUE,name TEXT NOT NULL,venue TEXT NOT NULL,category TEXT NOT NULL,date TEXT NOT NULL,priceCents INTEGER NOT NULL CHECK(priceCents>=0),seats INTEGER NOT NULL CHECK(seats>=0),description TEXT NOT NULL DEFAULT '',image TEXT NOT NULL DEFAULT '');
- CREATE TABLE IF NOT EXISTS bookings(id INTEGER PRIMARY KEY,userId INTEGER NOT NULL REFERENCES users(id),eventId INTEGER NOT NULL REFERENCES events(id),tickets INTEGER NOT NULL CHECK(tickets>0),totalCents INTEGER NOT NULL,createdAt TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'confirmed' CHECK(status IN ('confirmed','cancelled')));`);
+ CREATE TABLE IF NOT EXISTS bookings(id INTEGER PRIMARY KEY,userId INTEGER NOT NULL REFERENCES users(id),eventId INTEGER NOT NULL REFERENCES events(id),tickets INTEGER NOT NULL CHECK(tickets>0),totalCents INTEGER NOT NULL,createdAt TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'confirmed' CHECK(status IN ('confirmed','cancelled')));
+ CREATE TABLE IF NOT EXISTS bookingRequests(userId INTEGER NOT NULL REFERENCES users(id),requestKey TEXT NOT NULL,eventId INTEGER NOT NULL REFERENCES events(id),tickets INTEGER NOT NULL,bookingId INTEGER NOT NULL REFERENCES bookings(id),PRIMARY KEY(userId,requestKey));
+ CREATE TRIGGER IF NOT EXISTS events_bounds_insert BEFORE INSERT ON events WHEN typeof(NEW.seats) <> 'integer' OR NEW.seats > 1000000 OR typeof(NEW.priceCents) <> 'integer' OR NEW.priceCents > 100000000 BEGIN SELECT RAISE(ABORT, 'event values out of range'); END;
+ CREATE TRIGGER IF NOT EXISTS events_bounds_update BEFORE UPDATE OF seats,priceCents ON events WHEN typeof(NEW.seats) <> 'integer' OR NEW.seats > 1000000 OR typeof(NEW.priceCents) <> 'integer' OR NEW.priceCents > 100000000 BEGIN SELECT RAISE(ABORT, 'event values out of range'); END;
+ CREATE TRIGGER IF NOT EXISTS bookings_bounds_insert BEFORE INSERT ON bookings WHEN typeof(NEW.tickets) <> 'integer' OR NEW.tickets > 1000000 OR typeof(NEW.totalCents) <> 'integer' OR NEW.totalCents < 0 OR NEW.totalCents > 100000000000000 BEGIN SELECT RAISE(ABORT, 'booking values out of range'); END;
+ CREATE TRIGGER IF NOT EXISTS bookings_bounds_update BEFORE UPDATE OF tickets,totalCents ON bookings WHEN typeof(NEW.tickets) <> 'integer' OR NEW.tickets > 1000000 OR typeof(NEW.totalCents) <> 'integer' OR NEW.totalCents < 0 OR NEW.totalCents > 100000000000000 BEGIN SELECT RAISE(ABORT, 'booking values out of range'); END;`);
   const app = express();
   app.disable("x-powered-by");
   app.use(express.json({ limit: "32kb" }));
   app.use((req, res, next) => {
     res.set("X-Content-Type-Options", "nosniff");
+    res.set("X-Frame-Options", "DENY");
+    res.set("Referrer-Policy", "strict-origin-when-cross-origin");
+    res.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    res.set(
+      "Content-Security-Policy",
+      "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
+    );
     next();
   });
   const session = (u) => ({
@@ -136,7 +148,27 @@ export function createApp({ dbPath, secret, staticDir } = {}) {
     for (const k of ["code", "name", "venue", "category"])
       if (typeof b[k] !== "string" || !b[k].trim() || b[k].length > 160)
         fail(400, `${k} is required (maximum 160 characters).`);
-    if (typeof b.date !== "string" || !Number.isFinite(Date.parse(b.date)))
+    const dateParts =
+      typeof b.date === "string" && /^(\d{4})-(\d{2})-(\d{2})T/.exec(b.date);
+    const calendarDateValid = dateParts
+      ? new Date(
+          Date.UTC(
+            Number(dateParts[1]),
+            Number(dateParts[2]) - 1,
+            Number(dateParts[3]),
+          ),
+        )
+          .toISOString()
+          .slice(0, 10) === b.date.slice(0, 10)
+      : false;
+    if (
+      typeof b.date !== "string" ||
+      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/.test(
+        b.date,
+      ) ||
+      !calendarDateValid ||
+      !Number.isFinite(Date.parse(b.date))
+    )
       fail(400, "A valid event date is required.");
     if (
       typeof b.price !== "number" ||
@@ -251,22 +283,26 @@ export function createApp({ dbPath, secret, staticDir } = {}) {
     getEvent(req.params.id);
     const values = validateEvent(req.body || {});
     const expectedSeats = req.body?.expectedSeats;
-    if (expectedSeats !== undefined && !integer(expectedSeats))
-      fail(400, "Expected seats must be a non-negative whole number.");
+    if (!integer(expectedSeats))
+      fail(
+        400,
+        "Expected seats must be supplied as a non-negative whole number.",
+      );
     const result = db
       .prepare(
-        "UPDATE events SET code=?,name=?,venue=?,category=?,date=?,priceCents=?,seats=?,description=?,image=? WHERE id=? AND (? IS NULL OR seats=?)",
+        "UPDATE events SET code=?,name=?,venue=?,category=?,date=?,priceCents=?,seats=?,description=?,image=? WHERE id=? AND (? IS NULL OR seats=?) AND ? + (SELECT COALESCE(SUM(tickets),0) FROM bookings WHERE eventId=events.id AND status='confirmed') <= 1000000",
       )
       .run(
         ...values,
         Number(req.params.id),
         expectedSeats ?? null,
         expectedSeats ?? null,
+        values[6],
       );
     if (!result.changes)
       fail(
         409,
-        "Seats changed while you were editing. Close and reopen the event before saving.",
+        "Inventory changed or available seats plus confirmed bookings would exceed 1,000,000. Refresh the event before saving.",
       );
     res.json(eventJSON(getEvent(req.params.id)));
   });
@@ -286,10 +322,18 @@ export function createApp({ dbPath, secret, staticDir } = {}) {
   app.post("/api/events/:id/add-seats", admin, (req, res) => {
     const updated = transaction(() => {
       const e = getEvent(req.params.id);
-      if (!integer(req.body?.seats, 1) || !integer(e.seats + req.body.seats))
+      const reserved = db
+        .prepare(
+          "SELECT COALESCE(SUM(tickets),0) AS tickets FROM bookings WHERE eventId=? AND status='confirmed'",
+        )
+        .get(e.id).tickets;
+      if (
+        !integer(req.body?.seats, 1) ||
+        !integer(e.seats + req.body.seats + reserved)
+      )
         fail(
           400,
-          "Add a positive whole number of seats, up to 1,000,000 total.",
+          "Added seats plus available and booked tickets cannot exceed 1,000,000.",
         );
       db.prepare("UPDATE events SET seats=seats+? WHERE id=?").run(
         req.body.seats,
@@ -315,7 +359,33 @@ export function createApp({ dbPath, secret, staticDir } = {}) {
     const tickets = req.body?.tickets;
     if (!integer(tickets, 1))
       fail(400, "Tickets must be a positive whole number.");
+    const requestKey = req.get("Idempotency-Key");
+    if (requestKey !== undefined && !/^[\w-]{16,128}$/.test(requestKey))
+      fail(
+        400,
+        "Idempotency-Key must contain 16–128 letters, numbers, _ or -.",
+      );
     const b = transaction(() => {
+      if (requestKey) {
+        const prior = db
+          .prepare(
+            "SELECT * FROM bookingRequests WHERE userId=? AND requestKey=?",
+          )
+          .get(req.user.id, requestKey);
+        if (prior) {
+          if (
+            prior.eventId !== Number(req.params.id) ||
+            prior.tickets !== tickets
+          )
+            fail(
+              409,
+              "This idempotency key was already used for a different booking.",
+            );
+          return db
+            .prepare("SELECT * FROM bookings WHERE id=?")
+            .get(prior.bookingId);
+        }
+      }
       const e = getEvent(req.params.id);
       if (e.date <= new Date().toISOString())
         fail(400, "This event has already started.");
@@ -335,6 +405,10 @@ export function createApp({ dbPath, secret, staticDir } = {}) {
           e.priceCents * tickets,
           new Date().toISOString(),
         ).lastInsertRowid;
+      if (requestKey)
+        db.prepare(
+          "INSERT INTO bookingRequests(userId,requestKey,eventId,tickets,bookingId) VALUES(?,?,?,?,?)",
+        ).run(req.user.id, requestKey, e.id, tickets, id);
       return db.prepare("SELECT * FROM bookings WHERE id=?").get(id);
     });
     res.status(201).json(bookingJSON(b));
@@ -394,6 +468,8 @@ export function createApp({ dbPath, secret, staticDir } = {}) {
         .json({ error: "An event with this code already exists." });
     if (error.type === "entity.parse.failed")
       return res.status(400).json({ error: "Invalid JSON body." });
+    if (error.type === "entity.too.large")
+      return res.status(413).json({ error: "Request body is too large." });
     if (!error.status) console.error(error);
     res.status(error.status || 500).json({
       error: error.status
