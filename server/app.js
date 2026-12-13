@@ -271,25 +271,33 @@ export function createApp({ dbPath, secret, staticDir } = {}) {
     res.json(eventJSON(getEvent(req.params.id)));
   });
   app.delete("/api/events/:id", admin, (req, res) => {
-    getEvent(req.params.id);
-    if (
-      db
-        .prepare("SELECT id FROM bookings WHERE eventId=?")
-        .get(Number(req.params.id))
-    )
-      fail(409, "Events with booking records cannot be deleted.");
-    db.prepare("DELETE FROM events WHERE id=?").run(Number(req.params.id));
+    transaction(() => {
+      getEvent(req.params.id);
+      if (
+        db
+          .prepare("SELECT id FROM bookings WHERE eventId=?")
+          .get(Number(req.params.id))
+      )
+        fail(409, "Events with booking records cannot be deleted.");
+      db.prepare("DELETE FROM events WHERE id=?").run(Number(req.params.id));
+    });
     res.status(204).end();
   });
   app.post("/api/events/:id/add-seats", admin, (req, res) => {
-    const e = getEvent(req.params.id);
-    if (!integer(req.body?.seats, 1) || !integer(e.seats + req.body.seats))
-      fail(400, "Add a positive whole number of seats, up to 1,000,000 total.");
-    db.prepare("UPDATE events SET seats=seats+? WHERE id=?").run(
-      req.body.seats,
-      e.id,
-    );
-    res.json(eventJSON(getEvent(e.id)));
+    const updated = transaction(() => {
+      const e = getEvent(req.params.id);
+      if (!integer(req.body?.seats, 1) || !integer(e.seats + req.body.seats))
+        fail(
+          400,
+          "Add a positive whole number of seats, up to 1,000,000 total.",
+        );
+      db.prepare("UPDATE events SET seats=seats+? WHERE id=?").run(
+        req.body.seats,
+        e.id,
+      );
+      return eventJSON(getEvent(e.id));
+    });
+    res.json(updated);
   });
   // BEGIN IMMEDIATE serializes inventory changes across SQLite connections/processes.
   const transaction = (fn) => {
@@ -376,6 +384,10 @@ export function createApp({ dbPath, secret, staticDir } = {}) {
     );
   }
   app.use((error, req, res, next) => {
+    if (error.message?.includes("UNIQUE constraint failed: users.email"))
+      return res
+        .status(409)
+        .json({ error: "An account with this email already exists." });
     if (error.message?.includes("UNIQUE constraint failed: events.code"))
       return res
         .status(409)

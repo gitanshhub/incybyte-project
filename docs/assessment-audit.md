@@ -39,6 +39,10 @@ The inventory precondition is optional for existing API callers. The application
 
 - The administrator category selector only supported fixed categories. It now accepts custom categories with suggestions, including Theatre. The browser workflow verifies creation and category preservation through an edit.
 
+- Simultaneous seat additions could exceed the inventory limit. The check and increment now share a write transaction.
+- Simultaneous same-email registrations could return HTTP 500. The losing unique insert now returns HTTP 409.
+- Event deletion now checks booking history and deletes within one transaction. Cross-process booking/deletion tests require a consistent outcome and validate foreign keys and database integrity.
+
 ## TDD evidence and limits
 
 The history preserves failing tests before fixes for malformed queries, exact price bounds, expiry controls, stale inventory edits and non-ISO date filtering. The `*-red.txt` files record those failures. The initial test execution failed on missing dependencies, so it does not demonstrate a failing business assertion. Some supplementary coverage, including the administrator provisioning regression, was added after the implementation change. The history accurately records that sequence.

@@ -2,30 +2,30 @@
 > gather-event-booking@1.0.0 test:coverage
 > node --experimental-test-coverage --test tests/*.test.js
 
-✔ registration, login and protected routes (328.415692ms)
-✔ admin permissions and unique codes on create and update (126.869926ms)
-✔ search filters upcoming events by text, category, date and price (150.626129ms)
-✔ booking records snapshot price and atomically decrements seats (108.837916ms)
-✔ reject invalid ticket count 0 without changing inventory (95.680295ms)
-✔ reject invalid ticket count -1 without changing inventory (201.027399ms)
-✔ reject invalid ticket count 1.5 without changing inventory (203.775551ms)
-✔ reject invalid ticket count 6 without changing inventory (112.639391ms)
-✔ reject invalid ticket count 2 without changing inventory (107.024162ms)
-✔ reject invalid ticket count null without changing inventory (109.238858ms)
-✔ cannot book past events or oversell concurrent requests (123.524455ms)
-✔ only owner cancels once before start and seats are restored (109.114064ms)
-✔ cancellation after start is refused (105.2555ms)
-✔ admin adds seats and deletion preserves booking records (102.627855ms)
-✔ malformed filter arrays receive a clear validation error (99.363236ms)
-✔ invalid event inputs and seat additions preserve the event (91.09503ms)
-✔ bookings are private and survive reopening the database (93.950549ms)
-✔ price filters respect exact bounds between cents (89.300873ms)
-✔ registration cannot grant administrator privileges (104.87327ms)
-✔ stale administrator edits cannot restore tickets already booked (86.593193ms)
+✔ registration, login and protected routes (287.291798ms)
+✔ admin permissions and unique codes on create and update (110.879287ms)
+✔ search filters upcoming events by text, category, date and price (102.425445ms)
+✔ booking records snapshot price and atomically decrements seats (105.480622ms)
+✔ reject invalid ticket count 0 without changing inventory (97.666119ms)
+✔ reject invalid ticket count -1 without changing inventory (98.473283ms)
+✔ reject invalid ticket count 1.5 without changing inventory (90.355747ms)
+✔ reject invalid ticket count 6 without changing inventory (75.091526ms)
+✔ reject invalid ticket count 2 without changing inventory (84.460917ms)
+✔ reject invalid ticket count null without changing inventory (90.006877ms)
+✔ cannot book past events or oversell concurrent requests (99.939378ms)
+✔ only owner cancels once before start and seats are restored (87.900531ms)
+✔ cancellation after start is refused (92.414875ms)
+✔ admin adds seats and deletion preserves booking records (97.294234ms)
+✔ malformed filter arrays receive a clear validation error (73.898356ms)
+✔ invalid event inputs and seat additions preserve the event (114.51917ms)
+✔ bookings are private and survive reopening the database (97.525678ms)
+✔ price filters respect exact bounds between cents (95.102032ms)
+✔ registration cannot grant administrator privileges (126.336464ms)
+✔ stale administrator edits cannot restore tickets already booked (97.730336ms)
 Error: test booking write failure
-    at file:///workspace/incybyte-project/server/app.js:323:10
-    at transaction (file:///workspace/incybyte-project/server/app.js:298:22)
-    at file:///workspace/incybyte-project/server/app.js:310:15
+    at file:///workspace/incybyte-project/server/app.js:331:10
+    at transaction (file:///workspace/incybyte-project/server/app.js:306:22)
+    at file:///workspace/incybyte-project/server/app.js:318:15
     at Layer.handleRequest (/workspace/incybyte-project/node_modules/router/lib/layer.js:169:33)
     at next (/workspace/incybyte-project/node_modules/router/lib/route.js:163:13)
     at Route.dispatch (/workspace/incybyte-project/node_modules/router/lib/route.js:123:3)
@@ -37,16 +37,16 @@ Error: test booking write failure
   errcode: 1811,
   errstr: 'constraint failed'
 }
-✔ failed booking writes roll back inventory changes (103.930119ms)
-✔ simultaneous cancellations restore inventory exactly once (83.27283ms)
-✔ administrator setup only accepts passwords supported by login (444.469611ms)
-✔ valid non-ISO date filters return results without a server error (72.858714ms)
-✔ booking and cancellation at start -1ms (102.351531ms)
-✔ booking and cancellation at start 0ms (87.866609ms)
-✔ booking and cancellation at start 1ms (97.590801ms)
-✔ timezone offsets normalize to the same UTC event instant (86.711438ms)
-✔ separate servers cannot oversell 1 seats (1193.766543ms)
-✔ separate servers cannot oversell 10 seats (591.359546ms)
+✔ failed booking writes roll back inventory changes (91.679534ms)
+✔ simultaneous cancellations restore inventory exactly once (94.473138ms)
+✔ administrator setup only accepts passwords supported by login (510.208128ms)
+✔ valid non-ISO date filters return results without a server error (92.167249ms)
+✔ booking and cancellation at start -1ms (114.291695ms)
+✔ booking and cancellation at start 0ms (95.194166ms)
+✔ booking and cancellation at start 1ms (95.250427ms)
+✔ timezone offsets normalize to the same UTC event instant (85.131857ms)
+✔ separate servers preserve shared data with 1 starting seats (770.974735ms)
+✔ separate servers preserve shared data with 10 starting seats (491.432514ms)
 ℹ tests 30
 ℹ suites 0
 ℹ pass 30
@@ -54,15 +54,15 @@ Error: test booking write failure
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 3876.798911
+ℹ duration_ms 3516.071667
 ℹ start of coverage report
-ℹ ---------------------------------------------------------------------------------
+ℹ -----------------------------------------------------------------------------------------
 ℹ file             | line % | branch % | funcs % | uncovered lines
-ℹ ---------------------------------------------------------------------------------
+ℹ -----------------------------------------------------------------------------------------
 ℹ server           |        |          |         |
-ℹ  app.js          |  95.93 |    82.31 |   90.91 | 65-66 83-85 153 158-162 373-377
+ℹ  app.js          |  95.56 |    81.95 |   91.43 | 65-66 83-85 153 158-162 381-385 389-390
 ℹ  create-admin.js | 100.00 |    50.00 |  100.00 |
-ℹ ---------------------------------------------------------------------------------
-ℹ all files        |  96.27 |    81.82 |   90.91 |
-ℹ ---------------------------------------------------------------------------------
+ℹ -----------------------------------------------------------------------------------------
+ℹ all files        |  95.92 |    81.48 |   91.43 |
+ℹ -----------------------------------------------------------------------------------------
 ℹ end of coverage report

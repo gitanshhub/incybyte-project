@@ -11,7 +11,7 @@ for (const [capacity, tickets] of [
   [10, 2],
 ]) {
   test(
-    `separate servers cannot oversell ${capacity} seats`,
+    `separate servers preserve shared data with ${capacity} starting seats`,
     { timeout: 20000 },
     async (t) => {
       const dir = mkdtempSync(`${tmpdir()}/gather-concurrency-`);
@@ -166,6 +166,48 @@ for (const [capacity, tickets] of [
           .get().count,
         1,
       );
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const inserted = db
+          .prepare(
+            "INSERT INTO events(code,name,venue,category,date,priceCents,seats) VALUES(?,?,?,?,?,?,?)",
+          )
+          .run(
+            `DELETE-${attempt}`,
+            "Deletion race",
+            "Hall",
+            "Music",
+            "2099-01-01T00:00:00.000Z",
+            2500,
+            1,
+          );
+        const id = Number(inserted.lastInsertRowid);
+        const [booking, deletion] = await Promise.all([
+          fetch(`${urls[0]}/api/events/${id}/book`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ tickets: 1 }),
+          }),
+          fetch(`${urls[1]}/api/events/${id}`, { method: "DELETE", headers }),
+        ]);
+        if (booking.status === 201) {
+          assert.equal(deletion.status, 409);
+          assert.equal(
+            db.prepare("SELECT seats FROM events WHERE id=?").get(id).seats,
+            0,
+          );
+        } else {
+          assert.equal(booking.status, 404);
+          assert.equal(deletion.status, 204);
+          assert.equal(
+            db
+              .prepare("SELECT COUNT(*) AS count FROM bookings WHERE eventId=?")
+              .get(id).count,
+            0,
+          );
+        }
+        await booking.arrayBuffer();
+        await deletion.arrayBuffer();
+      }
       assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
       assert.equal(
         db.prepare("PRAGMA integrity_check").get().integrity_check,

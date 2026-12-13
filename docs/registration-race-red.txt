@@ -1,0 +1,88 @@
+Error: UNIQUE constraint failed: users.email
+    at file:///workspace/incybyte-project/server/app.js:91:8
+    at Layer.handleRequest (/workspace/incybyte-project/node_modules/router/lib/layer.js:169:33)
+    at next (/workspace/incybyte-project/node_modules/router/lib/route.js:163:13)
+    at Route.dispatch (/workspace/incybyte-project/node_modules/router/lib/route.js:123:3)
+    at handle (/workspace/incybyte-project/node_modules/router/index.js:449:11)
+    at Layer.handleRequest (/workspace/incybyte-project/node_modules/router/lib/layer.js:169:33)
+    at /workspace/incybyte-project/node_modules/router/index.js:309:15
+    at processParams (/workspace/incybyte-project/node_modules/router/index.js:619:12)
+    at next (/workspace/incybyte-project/node_modules/router/index.js:305:5)
+    at file:///workspace/incybyte-project/server/app.js:67:5 {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 2067,
+  errstr: 'constraint failed'
+}
+✖ separate servers cannot oversell 1 seats (581.839204ms)
+Error: UNIQUE constraint failed: users.email
+    at file:///workspace/incybyte-project/server/app.js:91:8
+    at Layer.handleRequest (/workspace/incybyte-project/node_modules/router/lib/layer.js:169:33)
+    at next (/workspace/incybyte-project/node_modules/router/lib/route.js:163:13)
+    at Route.dispatch (/workspace/incybyte-project/node_modules/router/lib/route.js:123:3)
+    at handle (/workspace/incybyte-project/node_modules/router/index.js:449:11)
+    at Layer.handleRequest (/workspace/incybyte-project/node_modules/router/lib/layer.js:169:33)
+    at /workspace/incybyte-project/node_modules/router/index.js:309:15
+    at processParams (/workspace/incybyte-project/node_modules/router/index.js:619:12)
+    at next (/workspace/incybyte-project/node_modules/router/index.js:305:5)
+    at file:///workspace/incybyte-project/server/app.js:67:5 {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 2067,
+  errstr: 'constraint failed'
+}
+✖ separate servers cannot oversell 10 seats (527.797696ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1293.72527
+
+✖ failing tests:
+
+test at tests/concurrency.test.js:13:3
+✖ separate servers cannot oversell 1 seats (581.839204ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      201,
+  +   500
+  -   409
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/incybyte-project/tests/concurrency.test.js:160:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 201, 500 ],
+    expected: [ 201, 409 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/concurrency.test.js:13:3
+✖ separate servers cannot oversell 10 seats (527.797696ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      201,
+  +   500
+  -   409
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/incybyte-project/tests/concurrency.test.js:160:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 201, 500 ],
+    expected: [ 201, 409 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -111,7 +111,7 @@ The API suite creates an isolated, temporary **file-backed** SQLite database per
 The browser suite uses Playwright with headless Chromium. It performs real registration/login, category/text search, booking/cancellation and administrator create/edit/add-seats/delete flows. It captures desktop and mobile screenshots and checks 390px layouts for horizontal overflow. It writes a test account and cancelled booking to the demo database, and deletes its temporary admin event. Run it against demo data, not a live deployment.
 
 Reports:
-- [API coverage report](docs/test-report.txt): 30 passing tests; 95.93% API line coverage, 82.31% branch coverage at the recorded run.
+- [API coverage report](docs/test-report.txt): 30 passing tests; 95.56% API line coverage, 81.95% branch coverage at the recorded run.
 - [Browser test report](docs/browser-report.txt): eight passing flow/check groups.
 - [Initial test-first attempt](docs/tdd-red.txt), [initial green run](docs/tdd-green.txt).
 - [Validation regression red run](docs/validation-red.txt), [green run](docs/validation-green.txt).
@@ -131,6 +131,8 @@ See [the requirement-by-requirement audit](docs/assessment-audit.md) for impleme
 The booking handler uses SQLite `BEGIN IMMEDIATE` before reading availability. The write lock serializes competing bookings across connections and processes. Availability validation, seat deduction and booking insertion occur in the same transaction, and a failed operation rolls back. The existing implementation passed the new concurrency tests without a production-code change.
 
 `tests/concurrency.test.js` starts two independent HTTP server processes against one temporary database. Twenty simultaneous requests produce exactly one successful last-seat booking, or five successful two-ticket bookings for ten available seats. Excess requests receive a clear error, recorded ticket totals equal capacity, and remaining inventory is zero. These tests run with `npm test`.
+
+Shared-write tests also exercise simultaneous cancellations, seat additions at the inventory limit, duplicate registrations, and booking versus event deletion. Seat additions and deletion now run their checks and writes inside transactions. The database uniqueness constraint resolves competing registrations, and the API translates the losing insert into HTTP 409. Tests check foreign keys and SQLite integrity after these races. The failing runs are recorded in `docs/shared-data-red.txt` and `docs/registration-race-red.txt`.
 
 ## Time handling
 
