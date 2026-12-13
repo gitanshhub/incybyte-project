@@ -43,7 +43,7 @@ The inventory precondition is optional for existing API callers. The application
 
 The history preserves failing tests before fixes for malformed queries, exact price bounds, expiry controls, stale inventory edits and non-ISO date filtering. The `*-red.txt` files record those failures. The initial test execution failed on missing dependencies, so it does not demonstrate a failing business assertion. Some supplementary coverage, including the administrator provisioning regression, was added after the implementation change. The history accurately records that sequence.
 
-Current evidence comprises 24 API tests, eight browser check groups, six Python starter tests, a successful production build and formatting checks. The API report contains current coverage figures. The production dependency audit found zero known vulnerabilities at review time.
+Current evidence comprises 28 API tests, eight browser check groups, six Python starter tests, a successful production build and formatting checks. The API report contains current coverage figures. The production dependency audit found zero known vulnerabilities at review time.
 
 Concurrent API tests send overlapping requests within one server process. They do not establish multi-process or distributed load performance. Browser checks use Chromium at desktop and 390px mobile sizes. They do not establish compatibility with every browser or a full accessibility certification. The codebase remains a single-service assessment application.
 

@@ -111,7 +111,7 @@ The API suite creates an isolated, temporary **file-backed** SQLite database per
 The browser suite uses Playwright with headless Chromium. It performs real registration/login, category/text search, booking/cancellation and administrator create/edit/add-seats/delete flows. It captures desktop and mobile screenshots and checks 390px layouts for horizontal overflow. It writes a test account and cancelled booking to the demo database, and deletes its temporary admin event. Run it against demo data, not a live deployment.
 
 Reports:
-- [API coverage report](docs/test-report.txt): 24 passing tests; 95.93% API line coverage, 82.44% branch coverage at the recorded run.
+- [API coverage report](docs/test-report.txt): 28 passing tests; 95.93% API line coverage, 82.31% branch coverage at the recorded run.
 - [Browser test report](docs/browser-report.txt): eight passing flow/check groups.
 - [Initial test-first attempt](docs/tdd-red.txt), [initial green run](docs/tdd-green.txt).
 - [Validation regression red run](docs/validation-red.txt), [green run](docs/validation-green.txt).
@@ -125,6 +125,12 @@ A stale administrator edit could overwrite seats sold after the edit form opened
 Administrator provisioning now enforces the same password length limits as login. Tests cover the command with a rejected 129-character password and a working 128-character password. Additional tests verify that a failed booking insert rolls back inventory and simultaneous cancellation requests restore seats once. The production dependency audit reported zero known vulnerabilities at review time.
 
 See [the requirement-by-requirement audit](docs/assessment-audit.md) for implementation evidence, defects fixed, TDD history and verification limits.
+
+## Time handling
+
+Event timestamps are normalized to UTC. The editor interprets input in the browser’s local timezone, and event times are displayed in that timezone. Explicit offsets such as `+05:30` and `-05:00` are covered by API tests. Booking and cancellation are allowed strictly before the start instant and rejected at or after it. Tests cover one millisecond before, exactly at, and one millisecond after the start. The server makes the final decision using its clock; interface controls refresh once per second.
+
+Date-only search bounds currently represent UTC calendar days. The event editor has no separate venue timezone selector. During daylight-saving transitions, ambiguous or nonexistent local times follow the browser’s JavaScript date conversion rules. Supply an explicit UTC offset through the API when the distinction matters.
 
 ## Assessment review
 
@@ -165,7 +171,7 @@ public/images/        Bundled event photography
 
 **Impact and reflection:** AI sped up implementation, broad test coverage and responsive UI construction. Verification still mattered: the first dependency/test attempts were blocked by sandbox networking, a regression test exposed malformed filter handling, and visual inspection found external photographs had not loaded. Those issues were addressed and checks repeated. The user should review the implementation, understand the transaction and authentication choices, and add their own honest reflection before discussing it in an interview. This document does not claim the user manually authored or reviewed the generated code.
 
-**Completion review:** Codex reviewed the supplied assessment against the existing application, refreshed the browser screenshots, and reran the production build, 24 API tests with coverage, eight browser check groups, formatting checks, and six Python starter tests. The tested application passed these checks.
+**Completion review:** Codex reviewed the supplied assessment against the existing application, refreshed the browser screenshots, and reran the production build, 28 API tests with coverage, eight browser check groups, formatting checks, and six Python starter tests. The tested application passed these checks.
 
 **Conversation evidence:** This environment does not provide a supported raw conversation export API. `prompts/README.md` explains how to add the unedited export or a public share link. A fabricated or summarized transcript is deliberately not included. **Add the complete conversation evidence before submitting the assessment.**
 

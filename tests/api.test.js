@@ -442,3 +442,43 @@ test("valid non-ISO date filters return results without a server error", async (
   assert.equal(response.status, 200);
   assert.equal(response.body.length, 1);
 });
+
+for (const delta of [-1, 0, 1]) {
+  test(`booking and cancellation at start ${delta}ms`, async (t) => {
+    const start = Date.now() + 60000;
+    const e = (await create({ date: new Date(start).toISOString() })).body;
+    const existing = await request(app)
+      .post(`/api/events/${e.id}/book`)
+      .set(auth(user))
+      .send({ tickets: 1 })
+      .expect(201);
+    t.mock.timers.enable({ apis: ["Date"], now: start + delta });
+    const book = await request(app)
+      .post(`/api/events/${e.id}/book`)
+      .set(auth(user))
+      .send({ tickets: 1 });
+    const cancel = await request(app)
+      .post(`/api/bookings/${existing.body.id}/cancel`)
+      .set(auth(user));
+    assert.equal(book.status, delta < 0 ? 201 : 400);
+    assert.equal(cancel.status, delta < 0 ? 200 : 400);
+    const upcoming = await request(app).get("/api/events").set(auth(user));
+    assert.equal(upcoming.body.length, delta < 0 ? 1 : 0);
+    assert.equal(
+      db.prepare("SELECT seats FROM events WHERE id=?").get(e.id).seats,
+      4,
+    );
+  });
+}
+
+test("timezone offsets normalize to the same UTC event instant", async () => {
+  for (const [index, date] of [
+    "2099-01-20T18:00:00Z",
+    "2099-01-20T23:30:00+05:30",
+    "2099-01-20T13:00:00-05:00",
+  ].entries()) {
+    const response = await create({ code: `ZONE-${index}`, date });
+    assert.equal(response.status, 201);
+    assert.equal(response.body.date, "2099-01-20T18:00:00.000Z");
+  }
+});
