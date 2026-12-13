@@ -28,10 +28,10 @@ This review covers the executable application, the preserved Python starter, tes
 | Admin forms | Event editor and seat-addition form | Browser create/edit/add/delete flow |
 | Responsive presentation | CSS breakpoints and mobile dialogs | 390px overflow assertions and desktop/mobile screenshots |
 | README, setup, screenshots and test report | Root README and `docs/` | Commands executed and recorded reports inspected |
-| AI usage disclosure and co-authorship | README disclosure and public GitHub commit history | The linked public repository has 26 commits, each with a `Co-authored-by` trailer; local changes are not yet synced |
+| AI usage disclosure and co-authorship | README disclosure and public GitHub commit history | The linked public repository has 26 commits, each with a `Co-authored-by` trailer; current reliability changes are in draft PR #1 |
 | Complete original AI conversation evidence | Instructions in `prompts/README.md` | Authentic exports/share links are still missing |
-| Fresh repository created after assessment receipt | Public GitHub commit history plus assessment receipt | First commit is dated Dec 10, 2026; receipt date is still needed for comparison |
-| Public repository or verified bundle | Public remote `gitanshhub/incybyte-project` | Repository is public; a refreshed bundle after syncing local changes and adding conversation evidence remains to be produced |
+| Fresh repository created after assessment receipt | Public GitHub commit history plus user confirmation of receipt timing | First commit is dated Dec 10, 2026; user confirmed receipt preceded it |
+| Public repository or verified bundle | Public remote `gitanshhub/incybyte-project` | Repository is public; draft PR #1 contains current reliability changes; bundle submission still needs the complete conversation evidence |
 | Optional live deployment | Local cloud service used for verification | Public deployment has not been performed |
 
 ## Defects fixed during review
@@ -58,4 +58,4 @@ Current verification comprises 35 API and cross-process concurrency tests, eight
 
 Concurrency tests send 20 overlapping HTTP booking requests across two independent server processes sharing one SQLite file. They verify the last-seat case and multi-ticket requests, exact successful booking counts, sold ticket totals and zero remaining inventory. These checks do not establish distributed load performance. Browser checks use Chromium at desktop and 390px mobile sizes. They do not establish compatibility with every browser or a full accessibility certification. The codebase remains a single-service assessment application.
 
-The required raw conversations and receipt-date evidence cannot be reconstructed from source code. Add authentic exports or public share links for all AI sessions before submitting, then regenerate the bundle. The remote repo's commit history has AI co-author trailers; sync the current local changes to the original repository before producing the submission bundle. Review the implementation and AI disclosure before the assessment interview.
+The required raw conversations cannot be reconstructed from source code. Add authentic exports or public share links for all AI sessions before submitting, then regenerate the bundle. The remote repo's commit history has AI co-author trailers, and the receipt-before-first-commit condition was confirmed by the user. Review the implementation and AI disclosure before the assessment interview.

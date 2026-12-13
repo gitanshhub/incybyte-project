@@ -193,7 +193,7 @@ Fonts and small avatar images use Google Fonts and Pravatar with CSS/font fallba
 
 ## Submit
 
-The public repository is [gitanshhub/incybyte-project](https://github.com/gitanshhub/incybyte-project). Its current 26-commit history and AI co-author trailers were verified on Dec 13, 2026. This workspace copy has no `.git` directory, and the code/doc changes made here are not on the remote yet. The assessment receipt date is still needed to check whether the first commit followed receipt. After syncing these changes into the original repository and adding the complete conversation export/share link:
+The public repository is [gitanshhub/incybyte-project](https://github.com/gitanshhub/incybyte-project). Its history and AI co-author trailers were verified on Dec 13, 2026. The user confirmed the assessment receipt preceded the first commit dated Dec 10, 2026. The current reliability changes are proposed in draft PR #1. After adding the complete conversation export/share link:
 
 ```bash
 git add prompts README.md
