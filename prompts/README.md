@@ -10,3 +10,5 @@ Before submission:
 5. Commit the evidence, then regenerate and verify the Git bundle.
 
 The generated code, reports, screenshots and AI disclosure are present. The raw conversation export remains a user-supplied submission item because this execution environment has no supported export capability.
+
+[Verbatim bug-review excerpts](bug-review-excerpts.md) contain selected real messages from the current conversation. They are partial evidence. Complete conversation exports or share links are still required for submission.
