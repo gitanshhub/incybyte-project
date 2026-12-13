@@ -2,26 +2,26 @@
 > gather-event-booking@1.0.0 test:coverage
 > node --experimental-test-coverage --test tests/*.test.js
 
-✔ registration, login and protected routes (199.652649ms)
-✔ admin permissions and unique codes on create and update (109.012711ms)
-✔ search filters upcoming events by text, category, date and price (94.57613ms)
-✔ booking records snapshot price and atomically decrements seats (105.94094ms)
-✔ reject invalid ticket count 0 without changing inventory (103.297103ms)
-✔ reject invalid ticket count -1 without changing inventory (92.938182ms)
-✔ reject invalid ticket count 1.5 without changing inventory (88.827808ms)
-✔ reject invalid ticket count 6 without changing inventory (93.448606ms)
-✔ reject invalid ticket count 2 without changing inventory (102.101334ms)
-✔ reject invalid ticket count null without changing inventory (88.942024ms)
-✔ cannot book past events or oversell concurrent requests (92.094759ms)
-✔ only owner cancels once before start and seats are restored (86.295547ms)
-✔ cancellation after start is refused (98.27981ms)
-✔ admin adds seats and deletion preserves booking records (92.390354ms)
-✔ malformed filter arrays receive a clear validation error (89.478495ms)
-✔ invalid event inputs and seat additions preserve the event (99.030729ms)
-✔ bookings are private and survive reopening the database (93.58853ms)
-✔ price filters respect exact bounds between cents (79.09819ms)
-✔ registration cannot grant administrator privileges (114.250381ms)
-✔ stale administrator edits cannot restore tickets already booked (88.436425ms)
+✔ registration, login and protected routes (328.415692ms)
+✔ admin permissions and unique codes on create and update (126.869926ms)
+✔ search filters upcoming events by text, category, date and price (150.626129ms)
+✔ booking records snapshot price and atomically decrements seats (108.837916ms)
+✔ reject invalid ticket count 0 without changing inventory (95.680295ms)
+✔ reject invalid ticket count -1 without changing inventory (201.027399ms)
+✔ reject invalid ticket count 1.5 without changing inventory (203.775551ms)
+✔ reject invalid ticket count 6 without changing inventory (112.639391ms)
+✔ reject invalid ticket count 2 without changing inventory (107.024162ms)
+✔ reject invalid ticket count null without changing inventory (109.238858ms)
+✔ cannot book past events or oversell concurrent requests (123.524455ms)
+✔ only owner cancels once before start and seats are restored (109.114064ms)
+✔ cancellation after start is refused (105.2555ms)
+✔ admin adds seats and deletion preserves booking records (102.627855ms)
+✔ malformed filter arrays receive a clear validation error (99.363236ms)
+✔ invalid event inputs and seat additions preserve the event (91.09503ms)
+✔ bookings are private and survive reopening the database (93.950549ms)
+✔ price filters respect exact bounds between cents (89.300873ms)
+✔ registration cannot grant administrator privileges (104.87327ms)
+✔ stale administrator edits cannot restore tickets already booked (86.593193ms)
 Error: test booking write failure
     at file:///workspace/incybyte-project/server/app.js:323:10
     at transaction (file:///workspace/incybyte-project/server/app.js:298:22)
@@ -37,22 +37,24 @@ Error: test booking write failure
   errcode: 1811,
   errstr: 'constraint failed'
 }
-✔ failed booking writes roll back inventory changes (99.619904ms)
-✔ simultaneous cancellations restore inventory exactly once (80.245087ms)
-✔ administrator setup only accepts passwords supported by login (411.813833ms)
-✔ valid non-ISO date filters return results without a server error (96.577855ms)
-✔ booking and cancellation at start -1ms (101.316692ms)
-✔ booking and cancellation at start 0ms (84.61789ms)
-✔ booking and cancellation at start 1ms (98.542475ms)
-✔ timezone offsets normalize to the same UTC event instant (81.103551ms)
-ℹ tests 28
+✔ failed booking writes roll back inventory changes (103.930119ms)
+✔ simultaneous cancellations restore inventory exactly once (83.27283ms)
+✔ administrator setup only accepts passwords supported by login (444.469611ms)
+✔ valid non-ISO date filters return results without a server error (72.858714ms)
+✔ booking and cancellation at start -1ms (102.351531ms)
+✔ booking and cancellation at start 0ms (87.866609ms)
+✔ booking and cancellation at start 1ms (97.590801ms)
+✔ timezone offsets normalize to the same UTC event instant (86.711438ms)
+✔ separate servers cannot oversell 1 seats (1193.766543ms)
+✔ separate servers cannot oversell 10 seats (591.359546ms)
+ℹ tests 30
 ℹ suites 0
-ℹ pass 28
+ℹ pass 30
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 3362.08694
+ℹ duration_ms 3876.798911
 ℹ start of coverage report
 ℹ ---------------------------------------------------------------------------------
 ℹ file             | line % | branch % | funcs % | uncovered lines
