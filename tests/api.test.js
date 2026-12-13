@@ -482,3 +482,125 @@ test("timezone offsets normalize to the same UTC event instant", async () => {
     assert.equal(response.body.date, "2099-01-20T18:00:00.000Z");
   }
 });
+
+test("unexpected fields and malformed body shapes are rejected before writes", async () => {
+  const e = (await create()).body;
+  for (const [method, url, body] of [
+    [
+      "post",
+      "/api/auth/register",
+      {
+        name: "X",
+        email: "extra@test.com",
+        password: "StrongPass123!",
+        role: "admin",
+      },
+    ],
+    [
+      "post",
+      "/api/auth/login",
+      { email: "user@test.com", password: "StrongPass123!", extra: true },
+    ],
+    ["post", "/api/events", { ...event, code: "EXTRA", extra: true }],
+    ["put", `/api/events/${e.id}`, { ...event, extra: true }],
+    ["post", `/api/events/${e.id}/book`, { tickets: 1, extra: true }],
+    ["post", `/api/events/${e.id}/add-seats`, { seats: 1, extra: true }],
+    ["post", `/api/events/${e.id}/book`, []],
+    ["post", `/api/events/${e.id}/book`, {}],
+  ]) {
+    await request(app)[method](url).set(auth(admin)).send(body).expect(400);
+  }
+  assert.equal(
+    db.prepare("SELECT seats FROM events WHERE id=?").get(e.id).seats,
+    5,
+  );
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM bookings").get().n, 0);
+});
+
+test("invalid identifiers, calendar dates and query values are rejected", async () => {
+  for (const id of ["-1", "0", "1.5", "1e0", "abc", "9007199254740992"])
+    await request(app)
+      .post(`/api/events/${id}/book`)
+      .set(auth(user))
+      .send({ tickets: 1 })
+      .expect(400);
+  assert.equal((await create({ date: "2099-02-30T12:00:00Z" })).status, 400);
+  for (const query of [
+    "extra=true",
+    "all=perhaps",
+    "minPrice=0x10",
+    "minPrice=%20",
+    "from=2099-02-30",
+    "minPrice=20&maxPrice=10",
+    "from=2099-02-01&to=2099-01-01",
+  ])
+    await request(app)
+      .get(`/api/events/search?${query}`)
+      .set(auth(user))
+      .expect(400);
+});
+
+for (const operation of ["register", "create", "update", "cancel"]) {
+  test(`${operation} rolls back when a database trigger fails after writing`, async () => {
+    const e = (await create()).body;
+    const booking = await request(app)
+      .post(`/api/events/${e.id}/book`)
+      .set(auth(user))
+      .send({ tickets: 1 });
+    const before = db.prepare("SELECT * FROM events WHERE id=?").get(e.id);
+    const triggers = {
+      register: "AFTER INSERT ON users",
+      create: "AFTER INSERT ON events",
+      update: "AFTER UPDATE ON events",
+      cancel: "BEFORE UPDATE OF seats ON events",
+    };
+    db.exec(
+      `CREATE TRIGGER force_failure ${triggers[operation]} BEGIN SELECT RAISE(FAIL, 'injected write failure'); END;`,
+    );
+    const calls = {
+      register: () =>
+        request(app)
+          .post("/api/auth/register")
+          .send({
+            name: "Failure",
+            email: "failure@test.com",
+            password: "StrongPass123!",
+          }),
+      create: () => create({ code: "FAILURE" }),
+      update: () =>
+        request(app)
+          .put(`/api/events/${e.id}`)
+          .set(auth(admin))
+          .send({ ...event, name: "Changed", seats: 4 }),
+      cancel: () =>
+        request(app)
+          .post(`/api/bookings/${booking.body.id}/cancel`)
+          .set(auth(user)),
+    };
+    assert.equal((await calls[operation]()).status, 500);
+    assert.deepEqual(
+      db.prepare("SELECT * FROM events WHERE id=?").get(e.id),
+      before,
+    );
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM events").get().n, 1);
+    assert.equal(
+      db
+        .prepare(
+          "SELECT COUNT(*) AS n FROM users WHERE email='failure@test.com'",
+        )
+        .get().n,
+      0,
+    );
+    assert.equal(
+      db.prepare("SELECT status FROM bookings WHERE id=?").get(booking.body.id)
+        .status,
+      "confirmed",
+    );
+    db.exec("DROP TRIGGER force_failure");
+    await request(app)
+      .post(`/api/events/${e.id}/book`)
+      .set(auth(user))
+      .send({ tickets: 1 })
+      .expect(201);
+  });
+}

@@ -1,0 +1,231 @@
+
+> gather-event-booking@1.0.0 test
+> node --test tests/*.test.js
+
+✔ registration, login and protected routes (275.900281ms)
+✔ admin permissions and unique codes on create and update (95.922516ms)
+✔ search filters upcoming events by text, category, date and price (112.634884ms)
+✔ booking records snapshot price and atomically decrements seats (107.697886ms)
+✔ reject invalid ticket count 0 without changing inventory (98.978894ms)
+✔ reject invalid ticket count -1 without changing inventory (103.958915ms)
+✔ reject invalid ticket count 1.5 without changing inventory (84.962639ms)
+✔ reject invalid ticket count 6 without changing inventory (94.339835ms)
+✔ reject invalid ticket count 2 without changing inventory (83.323956ms)
+✔ reject invalid ticket count null without changing inventory (100.325741ms)
+✔ cannot book past events or oversell concurrent requests (86.804638ms)
+✔ only owner cancels once before start and seats are restored (93.147052ms)
+✔ cancellation after start is refused (88.310079ms)
+✔ admin adds seats and deletion preserves booking records (87.134402ms)
+✔ malformed filter arrays receive a clear validation error (101.922046ms)
+✔ invalid event inputs and seat additions preserve the event (95.702303ms)
+✔ bookings are private and survive reopening the database (88.388541ms)
+✔ price filters respect exact bounds between cents (82.938853ms)
+✔ registration cannot grant administrator privileges (132.275227ms)
+✔ stale administrator edits cannot restore tickets already booked (81.721328ms)
+Error: test booking write failure
+    at file:///workspace/incybyte-project/server/app.js:331:10
+    at transaction (file:///workspace/incybyte-project/server/app.js:306:22)
+    at file:///workspace/incybyte-project/server/app.js:318:15
+    at Layer.handleRequest (/workspace/incybyte-project/node_modules/router/lib/layer.js:169:33)
+    at next (/workspace/incybyte-project/node_modules/router/lib/route.js:163:13)
+    at Route.dispatch (/workspace/incybyte-project/node_modules/router/lib/route.js:123:3)
+    at handle (/workspace/incybyte-project/node_modules/router/index.js:449:11)
+    at Layer.handleRequest (/workspace/incybyte-project/node_modules/router/lib/layer.js:169:33)
+    at /workspace/incybyte-project/node_modules/router/index.js:309:15
+    at param (/workspace/incybyte-project/node_modules/router/index.js:637:14) {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 1811,
+  errstr: 'constraint failed'
+}
+✔ failed booking writes roll back inventory changes (90.307422ms)
+✔ simultaneous cancellations restore inventory exactly once (86.832882ms)
+✔ administrator setup only accepts passwords supported by login (383.626587ms)
+✔ valid non-ISO date filters return results without a server error (73.273634ms)
+✔ booking and cancellation at start -1ms (78.858219ms)
+✔ booking and cancellation at start 0ms (73.490893ms)
+✔ booking and cancellation at start 1ms (86.101433ms)
+✔ timezone offsets normalize to the same UTC event instant (81.340024ms)
+✖ unexpected fields and malformed body shapes are rejected before writes (113.902496ms)
+✖ invalid identifiers, calendar dates and query values are rejected (71.97945ms)
+Error: injected write failure
+    at file:///workspace/incybyte-project/server/app.js:91:8
+    at Layer.handleRequest (/workspace/incybyte-project/node_modules/router/lib/layer.js:169:33)
+    at next (/workspace/incybyte-project/node_modules/router/lib/route.js:163:13)
+    at Route.dispatch (/workspace/incybyte-project/node_modules/router/lib/route.js:123:3)
+    at handle (/workspace/incybyte-project/node_modules/router/index.js:449:11)
+    at Layer.handleRequest (/workspace/incybyte-project/node_modules/router/lib/layer.js:169:33)
+    at /workspace/incybyte-project/node_modules/router/index.js:309:15
+    at processParams (/workspace/incybyte-project/node_modules/router/index.js:619:12)
+    at next (/workspace/incybyte-project/node_modules/router/index.js:305:5)
+    at file:///workspace/incybyte-project/server/app.js:67:5 {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 1811,
+  errstr: 'constraint failed'
+}
+✖ register rolls back when a database trigger fails after writing (103.764723ms)
+Error: injected write failure
+    at file:///workspace/incybyte-project/server/app.js:247:8
+    at Layer.handleRequest (/workspace/incybyte-project/node_modules/router/lib/layer.js:169:33)
+    at next (/workspace/incybyte-project/node_modules/router/lib/route.js:163:13)
+    at admin (file:///workspace/incybyte-project/server/app.js:128:5)
+    at Layer.handleRequest (/workspace/incybyte-project/node_modules/router/lib/layer.js:169:33)
+    at next (/workspace/incybyte-project/node_modules/router/lib/route.js:163:13)
+    at Route.dispatch (/workspace/incybyte-project/node_modules/router/lib/route.js:123:3)
+    at handle (/workspace/incybyte-project/node_modules/router/index.js:449:11)
+    at Layer.handleRequest (/workspace/incybyte-project/node_modules/router/lib/layer.js:169:33)
+    at /workspace/incybyte-project/node_modules/router/index.js:309:15 {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 1811,
+  errstr: 'constraint failed'
+}
+✖ create rolls back when a database trigger fails after writing (79.012989ms)
+Error: injected write failure
+    at file:///workspace/incybyte-project/server/app.js:260:8
+    at Layer.handleRequest (/workspace/incybyte-project/node_modules/router/lib/layer.js:169:33)
+    at next (/workspace/incybyte-project/node_modules/router/lib/route.js:163:13)
+    at admin (file:///workspace/incybyte-project/server/app.js:128:5)
+    at Layer.handleRequest (/workspace/incybyte-project/node_modules/router/lib/layer.js:169:33)
+    at next (/workspace/incybyte-project/node_modules/router/lib/route.js:163:13)
+    at Route.dispatch (/workspace/incybyte-project/node_modules/router/lib/route.js:123:3)
+    at handle (/workspace/incybyte-project/node_modules/router/index.js:449:11)
+    at Layer.handleRequest (/workspace/incybyte-project/node_modules/router/lib/layer.js:169:33)
+    at /workspace/incybyte-project/node_modules/router/index.js:309:15 {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 1811,
+  errstr: 'constraint failed'
+}
+✖ update rolls back when a database trigger fails after writing (98.572201ms)
+Error: injected write failure
+    at file:///workspace/incybyte-project/server/app.js:369:64
+    at transaction (file:///workspace/incybyte-project/server/app.js:306:22)
+    at file:///workspace/incybyte-project/server/app.js:356:15
+    at Layer.handleRequest (/workspace/incybyte-project/node_modules/router/lib/layer.js:169:33)
+    at next (/workspace/incybyte-project/node_modules/router/lib/route.js:163:13)
+    at Route.dispatch (/workspace/incybyte-project/node_modules/router/lib/route.js:123:3)
+    at handle (/workspace/incybyte-project/node_modules/router/index.js:449:11)
+    at Layer.handleRequest (/workspace/incybyte-project/node_modules/router/lib/layer.js:169:33)
+    at /workspace/incybyte-project/node_modules/router/index.js:309:15
+    at param (/workspace/incybyte-project/node_modules/router/index.js:637:14) {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 1811,
+  errstr: 'constraint failed'
+}
+✔ cancel rolls back when a database trigger fails after writing (90.289344ms)
+✔ separate servers preserve shared data with 1 starting seats (787.069518ms)
+✔ separate servers preserve shared data with 10 starting seats (531.154482ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 31
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3878.594266
+
+✖ failing tests:
+
+test at tests/api.test.js:486:1
+✖ unexpected fields and malformed body shapes are rejected before writes (113.902496ms)
+  Error: expected 400 "Bad Request", got 201 "Created"
+      at TestContext.<anonymous> (file:///workspace/incybyte-project/tests/api.test.js:511:65)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ----
+      at Test._assertStatus (/workspace/incybyte-project/node_modules/supertest/lib/test.js:535:14)
+      at /workspace/incybyte-project/node_modules/supertest/lib/test.js:591:13
+      at Test._assertFunction (/workspace/incybyte-project/node_modules/supertest/lib/test.js:568:13)
+      at Test.assert (/workspace/incybyte-project/node_modules/supertest/lib/test.js:432:23)
+      at localAssert (/workspace/incybyte-project/node_modules/supertest/lib/test.js:382:38)
+      at Server.<anonymous> (/workspace/incybyte-project/node_modules/supertest/lib/test.js:126:7)
+      at Server.wrapper (node:events:639:12)
+      at Server.emit (node:events:514:28)
+      at emitCloseNT (node:net:2941:8)
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+
+test at tests/api.test.js:520:1
+✖ invalid identifiers, calendar dates and query values are rejected (71.97945ms)
+  Error: expected 400 "Bad Request", got 404 "Not Found"
+      at TestContext.<anonymous> (file:///workspace/incybyte-project/tests/api.test.js:526:8)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ----
+      at Test._assertStatus (/workspace/incybyte-project/node_modules/supertest/lib/test.js:535:14)
+      at /workspace/incybyte-project/node_modules/supertest/lib/test.js:591:13
+      at Test._assertFunction (/workspace/incybyte-project/node_modules/supertest/lib/test.js:568:13)
+      at Test.assert (/workspace/incybyte-project/node_modules/supertest/lib/test.js:432:23)
+      at localAssert (/workspace/incybyte-project/node_modules/supertest/lib/test.js:382:38)
+      at Server.<anonymous> (/workspace/incybyte-project/node_modules/supertest/lib/test.js:126:7)
+      at Server.wrapper (node:events:639:12)
+      at Server.emit (node:events:514:28)
+      at emitCloseNT (node:net:2941:8)
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+
+test at tests/api.test.js:544:3
+✖ register rolls back when a database trigger fails after writing (103.764723ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/incybyte-project/tests/api.test.js:586:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/api.test.js:544:3
+✖ create rolls back when a database trigger fails after writing (79.012989ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///workspace/incybyte-project/tests/api.test.js:585:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/api.test.js:544:3
+✖ update rolls back when a database trigger fails after writing (98.572201ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [Object: null prototype] {
+      category: 'Music',
+      code: 'LIVE-01',
+      date: '2099-01-20T18:00:00.000Z',
+      description: '',
+      id: 1,
+      image: '',
+  +   name: 'Changed',
+  -   name: 'Live music',
+      priceCents: 2500,
+      seats: 4,
+      venue: 'The Hall'
+    }
+  
+      at TestContext.<anonymous> (file:///workspace/incybyte-project/tests/api.test.js:581:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { id: 1, code: 'LIVE-01', name: 'Changed', venue: 'The Hall', category: 'Music', date: '2099-01-20T18:00:00.000Z', priceCents: 2500, seats: 4, description: '', image: '' },
+    expected: { id: 1, code: 'LIVE-01', name: 'Live music', venue: 'The Hall', category: 'Music', date: '2099-01-20T18:00:00.000Z', priceCents: 2500, seats: 4, description: '', image: '' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
