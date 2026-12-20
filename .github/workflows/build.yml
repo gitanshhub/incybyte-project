@@ -1,0 +1,12 @@
+name: Build FinLens
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  containers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t finlens-web frontend
+      - run: docker build --target api -t finlens-api backend
+      - run: docker build --target worker -t finlens-worker backend

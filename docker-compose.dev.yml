@@ -1,0 +1,18 @@
+services:
+  backend:
+    volumes:
+      - ./backend/app:/srv/app:ro
+    command: sh -c "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --reload --no-access-log"
+  worker:
+    volumes:
+      - ./backend/app:/srv/app:ro
+  frontend:
+    build:
+      target: build
+    volumes:
+      - ./frontend/src:/web/src:ro
+    environment:
+      API_PROXY: http://backend:8000
+    command: npm run dev -- --port 80
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1/').then(r=>process.exit(r.ok?0:1))"]

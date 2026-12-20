@@ -1,0 +1,39 @@
+{
+  "name": "finlens",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite --host 0.0.0.0"
+  },
+  "dependencies": {
+    "@fontsource/inter": "5",
+    "@fontsource/jetbrains-mono": "5",
+    "@radix-ui/react-dialog": "1",
+    "@radix-ui/react-slot": "1",
+    "@radix-ui/react-tooltip": "^1.5.1",
+    "@tailwindcss/vite": "4",
+    "@tanstack/react-query": "5",
+    "@vitejs/plugin-react": "4",
+    "axios": "1",
+    "class-variance-authority": "0.7",
+    "lucide-react": "0.511",
+    "motion": "12",
+    "react": "19",
+    "react-dom": "19",
+    "react-markdown": "10",
+    "react-pdf": "10",
+    "react-router-dom": "7",
+    "recharts": "2",
+    "tailwindcss": "4",
+    "typescript": "5",
+    "vite": "6",
+    "zustand": "5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "prettier": "^3.10.3"
+  }
+}
